@@ -542,7 +542,7 @@ function parseRulesOnText(rawText, fullText = rawText) {
       },
     },
     {
-      pattern: /(?<!overall\s)weapon\s+damage\s+is\s+reduced\s+by\s+(\d+)%/gi,
+      pattern: /(?<!overall\s)(?<!armor\s+rating\s+and\s+)weapon\s+damage\s+is\s+reduced\s+by\s+(\d+)%/gi,
       apply(match) {
         const value = -Number(match[1]);
         effects.push(derived("meleeDamage", value));
@@ -945,14 +945,6 @@ function parseRulesOnText(rawText, fullText = rawText) {
     },
     {
       pattern: /regenerate\s+(health|magicka|stamina)\s+(\d+)%\s+faster/gi,
-      apply(match) {
-        if (hasConditionalTail(text, match)) return;
-        const stat = `${match[1].toLowerCase()}Regen`;
-        effects.push(derived(stat, Number(match[2])));
-      },
-    },
-    {
-      pattern: /you\s+regenerate\s+(health|magicka|stamina)\s+(\d+)%\s+faster/gi,
       apply(match) {
         if (hasConditionalTail(text, match)) return;
         const stat = `${match[1].toLowerCase()}Regen`;
@@ -1466,12 +1458,6 @@ function parseRulesOnText(rawText, fullText = rawText) {
       pattern: /(?:you\s+)?have\s+(?:a\s+)?(\d+)%\s+chance\s+to\s+absorb\s+the\s+magicka\s+from\s+incoming\s+spells/gi,
       apply(match) {
         effects.push(derived("magicAbsorb", Number(match[1])));
-      },
-    },
-    {
-      pattern: /(\d+)%\s+more\s+bash\s+damage/gi,
-      apply(match) {
-        effects.push(derived("meleeDamage", Number(match[1])));
       },
     },
     {

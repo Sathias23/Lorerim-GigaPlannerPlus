@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { getTestGameData } from "@/test/helpers";
 
-const perks = Object.values(getTestGameData().perkById);
+const game = getTestGameData();
+const perks = Object.values(game.perkById);
 
-describe("perk effects match their descriptions", () => {
+describe("effects match their descriptions", () => {
   it("grants the critical hit chance the description states", () => {
     const checked = perks.flatMap((perk) => {
       const stated = perk.description?.match(/(\d+)% critical hit chance/i);
@@ -27,6 +28,20 @@ describe("perk effects match their descriptions", () => {
         expect.objectContaining({ stat: "armorRating", value: stated }),
       );
     }
+  });
+
+  it.each([
+    ["soul-reaver", "meleeDamage", /weapon damage is reduced by (\d+)%/i, -1],
+    ["soul-reaver", "rangedDamage", /weapon damage is reduced by (\d+)%/i, -1],
+    ["block-shield-s-best-friend", "meleeDamage", /(\d+)% more bash damage/, 1],
+    ["destiny-19", "staminaRegen", /regenerate stamina (\d+)% faster/, 1],
+  ])("%s grants the %s its description states", (id, stat, pattern, sign) => {
+    const trait = game.traits.find((entry) => entry.id === id);
+    const entry = trait ?? perks.find((perk) => perk.id === id);
+    const stated = Number((trait?.bonus ?? entry?.description)?.match(pattern)?.[1]);
+    expect(entry?.effects).toContainEqual(
+      expect.objectContaining({ stat, value: sign * stated }),
+    );
   });
 
   it("does not credit throwing knife damage to other weapons", () => {

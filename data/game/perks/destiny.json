@@ -360,7 +360,7 @@
         {
           "type": "derivedStat",
           "stat": "staminaRegen",
-          "value": 200,
+          "value": 100,
           "isPercent": true
         }
       ]
