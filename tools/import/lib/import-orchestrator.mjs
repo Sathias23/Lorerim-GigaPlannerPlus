@@ -5,6 +5,7 @@ import { importRaces } from "../importers/races.mjs";
 import { importBirthsigns } from "../importers/birthsigns.mjs";
 import { importDeities } from "../importers/deities.mjs";
 import { importSupernatural } from "../importers/supernatural.mjs";
+import { importMechanics } from "../importers/mechanics.mjs";
 import { importManifest } from "../importers/manifest.mjs";
 
 const DOMAIN_IMPORTERS = {
@@ -14,6 +15,7 @@ const DOMAIN_IMPORTERS = {
   birthsigns: importBirthsigns,
   deities: importDeities,
   supernatural: importSupernatural,
+  mechanics: importMechanics,
   manifest: importManifest,
 };
 
@@ -105,6 +107,15 @@ export function reportDomainSummaries(domainResults, progress) {
               ? ` (${result.summary.phylacteryThresholds} phylactery thresholds)`
               : ""),
         );
+        break;
+      case "mechanics":
+        progress.step(
+          `Mechanics — ${result.summary.skillPointsPerLevel} skill points per level, ` +
+            `costs ${result.summary.skillLevelCosts.join("/")}`,
+        );
+        for (const warning of result.summary.economyWarnings) {
+          progress.step(`Warning: ${warning}`);
+        }
         break;
       case "manifest": {
         const { modpackVersion, previousVersion } = result.summary;

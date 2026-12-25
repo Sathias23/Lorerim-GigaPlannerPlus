@@ -1,6 +1,7 @@
 import { gzipSync, gunzipSync } from "fflate";
 import type { GameData } from "@/data/schemas";
 import {
+  fitSkillSelections,
   getEffectiveSkillFloor,
   migrateBuildState,
   reconcileImportedBuild,
@@ -615,6 +616,13 @@ function decodeBuildPackageInternal(
 
 export function decodeBuildPackage(code: string, game: GameData): DecodedBuildPackage {
   return decodeBuildPackageInternal(code, game, true);
+}
+
+/** Major and minor skills that importing `code` removes, across every variant it contains. */
+export function getSkillsDroppedByImport(code: string, game: GameData): string[] {
+  const { build, shared } = decodeBuildPackageInternal(code, game, false);
+  const builds = [build, ...(shared?.milestones ?? []).map((milestone) => milestone.build)];
+  return [...new Set(builds.flatMap((entry) => fitSkillSelections(game, entry).droppedSkillIds))];
 }
 
 export function decodeBuild(code: string, game: GameData): BuildState {

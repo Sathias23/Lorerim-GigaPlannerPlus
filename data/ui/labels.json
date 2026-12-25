@@ -382,6 +382,8 @@
       "importedVersionWarning": "This build was shared from {sourceVersion}, but this planner is on {currentVersion}. Some perks or setup choices may differ.",
       "importedVersionMismatchError": "This build was shared from {sourceVersion}, but this planner is on {currentVersion}. Major modpack changes may have affected this build.",
       "dismissImportedVersionWarning": "Dismiss version warning",
+      "importedSkillsDropped": "This build had more major or minor skills than LoreRim {currentVersion} allows. Removed: {skills}.",
+      "dismissImportedSkillsDropped": "Dismiss removed skills notice",
       "savedBuildsTitle": "All Builds",
       "searchBuilds": "Search builds...",
       "noSearchResults": "No builds match your search.",

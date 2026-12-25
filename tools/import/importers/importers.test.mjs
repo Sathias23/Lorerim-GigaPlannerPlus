@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { IMPORT_DOMAINS } from "../lib/import-cli.mjs";
 import { mergeDomainFiles } from "../lib/import-io.mjs";
 import { resolveDomainList } from "../lib/import-orchestrator.mjs";
-import { importManifest } from "./manifest.mjs";
+import { importManifest, transformManifestFromInstall } from "./manifest.mjs";
 import { importTraits } from "./traits.mjs";
 
 assert.deepEqual(IMPORT_DOMAINS, [
@@ -15,6 +15,7 @@ assert.deepEqual(IMPORT_DOMAINS, [
   "birthsigns",
   "deities",
   "supernatural",
+  "mechanics",
   "manifest",
 ]);
 
@@ -61,6 +62,13 @@ const manifestResult = await importManifest({
 
 assert.equal(manifestResult.files[0][0], "manifest.json");
 assert.equal(manifestResult.files[0][1].name, "LoreRim");
+
+const limitedManifest = transformManifestFromInstall(
+  { version: "1.0.0", limits: { majorSkills: 1, minorSkills: 1, traits: 2 } },
+  context.install.installDir,
+  { maxMajors: 4, maxMinors: 7 },
+);
+assert.deepEqual(limitedManifest.limits, { majorSkills: 4, minorSkills: 7, traits: 2 });
 
 const merged = mergeDomainFiles([traitResult, manifestResult]);
 assert.ok(merged.files.length >= 2);

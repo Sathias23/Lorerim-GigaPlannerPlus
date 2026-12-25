@@ -5,6 +5,7 @@ import { buildAvifMembershipIndex } from "./avif-perk-membership.mjs";
 import { buildPerkMetadataIndex } from "./perk-tree-metadata.mjs";
 import { formatCount } from "./import-progress.mjs";
 import { resolveImportPaths } from "./import-cli.mjs";
+import { readSkillEconomy } from "./skill-economy.mjs";
 import { buildMgefIndex } from "./effects/mgef-index.mjs";
 
 /**
@@ -35,10 +36,13 @@ export async function buildImportContext({ install, plugins, progress = null }) 
       `${formatCount(avifMembership.allDisplayedIdentities.size)} AVIF-displayed perks`,
   );
 
+  const economy = await readSkillEconomy(install);
+
   return {
     install,
     plugins,
     scan,
+    economy,
     derived: {
       perkMetadataIndex,
       avifMembership,
@@ -50,6 +54,7 @@ export async function buildImportContext({ install, plugins, progress = null }) 
       birthsignsPath: join(paths.dataDir, "birthsigns.json"),
       deitiesPath: join(paths.dataDir, "deities.json"),
       supernaturalPath: join(paths.dataDir, "supernatural.json"),
+      mechanicsPath: join(paths.dataDir, "mechanics.json"),
       manifestPath: join(paths.dataDir, "manifest.json"),
     },
   };

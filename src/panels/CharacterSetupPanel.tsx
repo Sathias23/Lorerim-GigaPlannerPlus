@@ -6,6 +6,7 @@ import { ActiveSupernaturalTreeSection } from "@/components/ActiveSupernaturalTr
 import { SkillIcon } from "@/components/SkillIcon";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { formatRemainingChoices } from "@/lib/skillSelectionLimits";
 import { cn } from "@/lib/utils";
 import {
   getVampireRacialBonus,
@@ -139,7 +140,7 @@ function SetupPickerRow({
               {label}
               {remaining !== undefined && (
                 <span className="ml-1.5 font-normal normal-case tracking-normal text-[var(--color-muted)]">
-                  ({remaining} left)
+                  ({formatRemainingChoices(remaining)})
                 </span>
               )}
             </div>

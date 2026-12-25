@@ -29,7 +29,7 @@ describe("getSkillLevelBonusLines", () => {
 
     const blockLines = getSkillLevelBonusLines(game, state, "block", labels);
     expect(blockLines).toEqual([
-      { key: "major-skill", effect: "+10 level minimum", source: "Major Skill" },
+      { key: "major-skill", effect: `+${game.mechanics.majorSkillBonus} level minimum`, source: "Major Skill" },
       { key: "race-starting", effect: "+10 level minimum", source: "Nord" },
       { key: "oghma-free-top", effect: "+5 free levels", source: "Oghma Infinium" },
       { key: "oghma-floor", effect: "+5 level minimum", source: "Oghma Infinium" },
@@ -38,7 +38,7 @@ describe("getSkillLevelBonusLines", () => {
 
     const alchemyLines = getSkillLevelBonusLines(game, state, "alchemy", labels);
     expect(alchemyLines).toEqual([
-      { key: "minor-skill", effect: "+5 level minimum", source: "Minor Skill" },
+      { key: "minor-skill", effect: `+${game.mechanics.minorSkillBonus} level minimum`, source: "Minor Skill" },
     ]);
   });
 });

@@ -26,7 +26,10 @@ function isLorerimOutputMod(modName) {
   return LORE_RIM_OUTPUT_MODS.includes(modName);
 }
 
-/** Build plugin path map: MO2 modlist priority, with LoreRim output mods winning conflicts. */
+/**
+ * Build plugin path map: MO2 modlist priority, with LoreRim output mods winning conflicts.
+ * `enabledMods` is highest priority first, so register it backwards and let later writes win.
+ */
 export function buildPluginSourceIndex(installDir, enabledMods) {
   const index = new Map();
   const enabled = new Set(enabledMods);
@@ -35,7 +38,7 @@ export function buildPluginSourceIndex(installDir, enabledMods) {
     registerPluginsInDir(index, join(installDir, relativeDir), "Stock Game");
   }
 
-  for (const modName of enabledMods) {
+  for (const modName of [...enabledMods].reverse()) {
     if (isLorerimOutputMod(modName)) continue;
     const modRoot = join(installDir, "mods", modName);
     registerPluginsInDir(index, modRoot, modName);
@@ -89,7 +92,10 @@ export function readLoadOrder(profileDir) {
     .filter((line) => line && !line.startsWith("#"));
 }
 
-/** Enabled mods in MO2 list order (top = lowest file priority, bottom = wins conflicts). */
+/**
+ * Enabled mods in modlist.txt order. MO2 writes that file highest priority first
+ * (the reverse of its UI), so the first mod wins file conflicts.
+ */
 export function readEnabledMods(profileDir) {
   const modlistPath = join(profileDir, "modlist.txt");
   if (!existsSync(modlistPath)) {
@@ -106,6 +112,15 @@ export function readEnabledMods(profileDir) {
   }
 
   return enabledMods;
+}
+
+/** Path of `relativePath` in the highest-priority enabled mod that has it, or null. */
+export function resolveModFile(installDir, enabledMods, relativePath) {
+  for (const modName of enabledMods) {
+    const candidate = join(installDir, "mods", modName, relativePath);
+    if (existsSync(candidate)) return candidate;
+  }
+  return null;
 }
 
 /** Resolve which on-disk file to read for a plugin. */

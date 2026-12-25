@@ -66,7 +66,11 @@ describe("build modifications integration", () => {
 
     expect(spentWithOghma).toBeLessThan(spentWithoutOghma);
     expect(spentWithOghma).toBe(
-      computeSkillPointsToReach(game.mechanics, 15, 70),
+      computeSkillPointsToReach(
+        game.mechanics,
+        getEffectiveSkillFloor(game, state, "block"),
+        75 - game.mechanics.oghmaInfinium.freeSkillLevels,
+      ),
     );
   });
 
@@ -95,8 +99,12 @@ describe("build modifications integration", () => {
       oghmaSkillIds: ["speech"],
     });
 
-    expect(getSkillFloor(game, state, "speech")).toBe(25);
-    expect(getEffectiveSkillFloor(game, state, "speech")).toBe(30);
+    const raceStarting = game.races.find((race) => race.id === "imperial")?.startingSkills.speech;
+    const floor = Number(raceStarting) + game.mechanics.majorSkillBonus;
+    expect(getSkillFloor(game, state, "speech")).toBe(floor);
+    expect(getEffectiveSkillFloor(game, state, "speech")).toBe(
+      floor + game.mechanics.oghmaInfinium.freeSkillLevels,
+    );
   });
 
   it("raises and restores the Oghma skill floor by five", () => {
@@ -132,8 +140,8 @@ describe("build modifications integration", () => {
     const before = createTestBuildState({
       raceId: "nord",
       majorSkillIds: ["block"],
-      skillLevels: { block: 30 },
-      skillTrainingRanges: { block: [25, 5, 0, 0] },
+      skillLevels: { block: 50 },
+      skillTrainingRanges: { block: [25, 25, 0, 0] },
     });
 
     const after = reconcileBuild(
@@ -145,7 +153,8 @@ describe("build modifications integration", () => {
       }),
     );
 
-    expect(after.skillTrainingRanges.block).toEqual([25, 0, 0, 0]);
-    expect(after.skillLevels.block).toBe(30);
+    const { freeSkillLevels } = game.mechanics.oghmaInfinium;
+    expect(after.skillTrainingRanges.block).toEqual([25, 25 - freeSkillLevels, 0, 0]);
+    expect(after.skillLevels.block).toBe(50);
   });
 });

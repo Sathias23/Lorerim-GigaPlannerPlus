@@ -3,6 +3,7 @@ import {
   clearBuildFromUrl,
   decodeBuildPackage,
   getBuildFromUrl,
+  getSkillsDroppedByImport,
   type DecodedBuildPackage,
 } from "@/engine/buildCodec";
 import {
@@ -16,6 +17,7 @@ export type ApplyUrlBuildImportResult =
   | {
       status: "imported";
       versionMismatch: ImportedBuildVersionMismatch | null;
+      droppedSkillIds: string[];
     };
 
 export function applyUrlBuildImport(
@@ -35,6 +37,7 @@ export function applyUrlBuildImport(
         decoded.sourceModpackVersion,
         game.manifest.version,
       ),
+      droppedSkillIds: getSkillsDroppedByImport(urlBuild, game),
     };
   } catch {
     return { status: "skipped-invalid" };

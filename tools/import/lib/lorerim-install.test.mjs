@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import {
   buildPluginSourceIndex,
   readEnabledMods,
+  resolveModFile,
   resolvePluginFile,
   resolvePluginPaths,
 } from "./lorerim-install.mjs";
@@ -59,5 +60,27 @@ const plugins = resolvePluginPaths(
 assert.equal(plugins.length, 2);
 assert.equal(plugins[0].modName, "LoreRim - xEdit64 Output");
 assert.equal(plugins[1].modName, "LoreRim - xEdit64 Output");
+
+// modlist.txt lists the highest-priority mod first, so it wins a conflict between ordinary mods.
+for (const modName of ["Winning Mod", "Losing Mod"]) {
+  mkdirSync(join(modsDir, modName), { recursive: true });
+  writeFileSync(join(modsDir, modName, "Shared.esp"), modName);
+}
+writeFileSync(join(modsDir, "Losing Mod", "only-here.ini"), "");
+
+const conflicting = ["Winning Mod", "Losing Mod"];
+assert.equal(
+  resolvePluginFile(buildPluginSourceIndex(installDir, conflicting), "Shared.esp")?.modName,
+  "Winning Mod",
+);
+assert.equal(
+  resolveModFile(installDir, conflicting, "Shared.esp"),
+  join(modsDir, "Winning Mod", "Shared.esp"),
+);
+assert.equal(
+  resolveModFile(installDir, conflicting, "only-here.ini"),
+  join(modsDir, "Losing Mod", "only-here.ini"),
+);
+assert.equal(resolveModFile(installDir, conflicting, "missing.ini"), null);
 
 console.log("lorerim-install.test.mjs: ok");

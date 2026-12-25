@@ -107,17 +107,18 @@ npm run import:lorerim -- --install "<path>" --dry-run   # preview only
 | Perk tree membership, names, descriptions, `skillReq`, prerequisites (from `AVIF` / `PERK` metadata) | Perk `position` and `grid` (matched by skill + name; multi-rank stacks share one cell) |
 | Default layout for **new** perks (curated coords or prerequisite graph) | `costsPerkPoint: false` per perk name; Smithing book-unlock perks auto-set free |
 | Traits from `Traits_AbilityList` (traits without a plugin record are dropped) | — |
-| Race names, descriptions, ability bonuses, starting skills/attributes from `RACE` `DATA` | `speedBonus` / `attributeBonus` when not in `DATA` |
+| Race names, descriptions, ability bonuses, starting attributes from `RACE` `DATA`, starting skills from `Starting Skills.esp` | `speedBonus` / `attributeBonus` when not in `DATA` |
 | `race-effects.json` (parsed from race ability bonus text) | — |
 | Birthsign names, bonuses, groups; `effects` re-parsed from bonus text | — |
-| Deity names, shrine/follower/devotee/tenets text, racial starting deities, shrine locations | — (deity `effects` re-parsed from shrine text each import) |
+| Deity names, shrine/follower/devotee/tenets text, racial starting deities | `shrineLocations` (not in the plugins; maintained by hand) (deity `effects` re-parsed from shrine text each import) |
 | `perk-player-level-reqs.json` from `PERK` `GetLevel` conditions | Player level reqs for perks whose graph key still exists after rebuild |
-| `manifest.json` → `version` (from installed Wabbajack list) | `manifest.json` limits, skills, and other fields |
+| `manifest.json` → `version` (from installed Wabbajack list), major/minor skill limits | Other `manifest.json` fields |
+| `mechanics.json` → skill points, skill costs, skill and level caps, major/minor bonuses | Everything else in `mechanics.json` |
 | Destiny tree from `DAR_Perk*` + Subclasses config (layout from config) | Destiny perk `id`, `effects`, and `costsPerkPoint: false` when present in previous `destiny.json` |
 
 After metadata enrichment, **stable perk `id`, prerequisite wiring, explicit `costsPerkPoint: true`, and hand-tuned `effects`** are restored from the previous perk JSON via graph snapshots (matched by skill + name + `skillReq`).
 
-Files import **does not** touch: `mechanics.json`, `stats.json`, `skills.json`, `character-options.json`, or anything under `ui/`.
+Files import **does not** touch: `stats.json`, `skills.json`, `character-options.json`, or anything under `ui/`.
 
 ---
 

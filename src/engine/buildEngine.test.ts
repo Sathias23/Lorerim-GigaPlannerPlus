@@ -32,14 +32,18 @@ import {
   migrateBuildState,
   type BuildState,
 } from "@/engine/buildEngine";
+import { distributeTrainingCountAcrossTiers } from "@/lib/skillTraining";
 import { createTestBuildState, getTestGameData } from "@/test/helpers";
 
 describe("buildEngine economy", () => {
   const game = getTestGameData();
+  const { leveling } = game.mechanics;
 
   it("caps skill level by player level and mechanics", () => {
     const state = createTestBuildState({ playerLevel: 10 });
-    expect(getMaxAllowedSkillLevel(game, state)).toBe(60);
+    expect(getMaxAllowedSkillLevel(game, state)).toBe(
+      Math.min(leveling.maxSkillLevel, 10 + leveling.maxSkillAbovePlayerLevel),
+    );
   });
 
   it("computes perk point budget from initial points and levels gained", () => {
@@ -49,20 +53,28 @@ describe("buildEngine economy", () => {
 
   it("computes earned skill points from player level", () => {
     const state = createTestBuildState({ playerLevel: 5 });
-    expect(getEarnedSkillPoints(game, state)).toBe(120);
+    expect(getEarnedSkillPoints(game, state)).toBe(
+      (5 - leveling.baseLevel) * leveling.skillPointsPerLevel,
+    );
   });
 
   it("uses tiered skill level costs", () => {
     const { mechanics } = game;
-    expect(getSkillLevelIncreaseCost(mechanics, 10)).toBe(1);
-    expect(getSkillLevelIncreaseCost(mechanics, 26)).toBe(2);
-    expect(getSkillLevelIncreaseCost(mechanics, 76)).toBe(6);
+    for (const tier of leveling.skillLevelCosts) {
+      expect(getSkillLevelIncreaseCost(mechanics, tier.minLevel)).toBe(tier.cost);
+      expect(getSkillLevelIncreaseCost(mechanics, tier.maxLevel)).toBe(tier.cost);
+    }
   });
 
   it("sums skill point costs across level ranges", () => {
     const { mechanics } = game;
-    expect(computeSkillPointsToReach(mechanics, 20, 25)).toBe(5);
-    expect(computeSkillPointsToReach(mechanics, 25, 27)).toBe(4);
+    const [first, second] = leveling.skillLevelCosts;
+    expect(computeSkillPointsToReach(mechanics, first.maxLevel - 5, first.maxLevel)).toBe(
+      5 * first.cost,
+    );
+    expect(computeSkillPointsToReach(mechanics, first.maxLevel - 1, first.maxLevel + 2)).toBe(
+      first.cost + 2 * second.cost,
+    );
   });
 
   it("grants destiny points at levels 1, 5, 10, and caps at 7", () => {
@@ -80,13 +92,16 @@ describe("buildEngine economy", () => {
     });
 
     const spentBefore = computeSkillPointsSpentOnSkill(game, state, "block");
-    expect(spentBefore).toBe(15);
+    const floor = getSkillFloor(game, state, "block");
+    expect(spentBefore).toBe(computeSkillPointsToReach(game.mechanics, floor, 30));
 
     const withTraining = applySkillTrainingRangeChange(game, state, "block", 0, 1);
 
-    expect(computeSkillPointsSpentOnSkill(game, withTraining, "block")).toBe(14);
+    expect(computeSkillPointsSpentOnSkill(game, withTraining, "block")).toBe(
+      spentBefore - leveling.skillLevelCosts[0].cost,
+    );
     expect(getRemainingSkillPoints(game, withTraining)).toBe(
-      getRemainingSkillPoints(game, state) + 1,
+      getRemainingSkillPoints(game, state) + leveling.skillLevelCosts[0].cost,
     );
   });
 
@@ -126,6 +141,7 @@ describe("player level cap", () => {
 
 describe("training budget conflicts", () => {
   const game = getTestGameData();
+  const { leveling } = game.mechanics;
 
   it("returns null when training is within the earned budget", () => {
     const state = createTestBuildState({
@@ -180,7 +196,10 @@ describe("training budget conflicts", () => {
     });
 
     const normalized = normalizeSkillTraining(game, state);
-    expect(normalized.skillTrainingRanges.block).toEqual([25, 25, 20, 0]);
+    const trainable = leveling.maxTrainingSkillLevel - getSkillFloor(game, state, "block");
+    expect(normalized.skillTrainingRanges.block).toEqual(
+      distributeTrainingCountAcrossTiers(game, trainable),
+    );
     expect(computeBuild(game, normalized).trainingLevelsRemaining).toBeGreaterThanOrEqual(0);
   });
 

@@ -899,6 +899,34 @@ function isKnownId(ids: readonly { id: string }[], id: string | null | undefined
   return id != null && ids.some((entry) => entry.id === id);
 }
 
+/**
+ * Fit a build's major and minor skills to the current game data. `droppedSkillIds` are the skills
+ * that are still valid but no longer fit the number the modpack allows.
+ */
+export function fitSkillSelections(
+  game: GameData,
+  build: Pick<BuildState, "majorSkillIds" | "minorSkillIds">,
+): { majorSkillIds: string[]; minorSkillIds: string[]; droppedSkillIds: string[] } {
+  const { majorSkills, minorSkills } = game.manifest.limits;
+  const known = (skillIds: string[] | undefined) =>
+    (skillIds ?? []).filter(
+      (skillId) => isKnownId(game.skills, skillId) && isAllocatableSkill(game, skillId),
+    );
+
+  const majors = known(build.majorSkillIds);
+  const majorSkillIds = majors.slice(0, majorSkills);
+  const minors = known(build.minorSkillIds).filter((skillId) => !majorSkillIds.includes(skillId));
+  const minorSkillIds = minors.slice(0, minorSkills);
+
+  return {
+    majorSkillIds,
+    minorSkillIds,
+    droppedSkillIds: [...majors.slice(majorSkills), ...minors.slice(minorSkills)].filter(
+      (skillId) => !minorSkillIds.includes(skillId),
+    ),
+  };
+}
+
 /** Drop references that no longer exist in the current game data before reconciling imports. */
 export function sanitizeImportedBuildReferences(game: GameData, build: BuildState): BuildState {
   const allocatableSkillIds = new Set(
@@ -908,10 +936,7 @@ export function sanitizeImportedBuildReferences(game: GameData, build: BuildStat
   const filterSkills = (skillIds: string[] | undefined) =>
     (skillIds ?? []).filter((skillId) => allocatableSkillIds.has(skillId));
 
-  const majorSkillIds = filterSkills(build.majorSkillIds).slice(0, game.manifest.limits.majorSkills);
-  const minorSkillIds = filterSkills(build.minorSkillIds)
-    .filter((skillId) => !majorSkillIds.includes(skillId))
-    .slice(0, game.manifest.limits.minorSkills);
+  const { majorSkillIds, minorSkillIds } = fitSkillSelections(game, build);
 
   const skillLevels: BuildState["skillLevels"] = {};
   for (const [skillId, level] of Object.entries(build.skillLevels ?? {})) {
