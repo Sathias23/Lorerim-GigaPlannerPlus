@@ -514,7 +514,7 @@ assert.deepEqual(
       "For every 5 book or notes read, gain 1 point of Magicka, for up to 300 Magicka at 1500 read. However, you start with 100 less Magicka.",
     ),
   ),
-  ["For every 5 book or notes read.", "For up to 300 Magicka at 1500 read."],
+  ["For every 5 book or notes read, gain 1 point of Magicka, for up to 300 Magicka at 1500 read."],
 );
 
 console.log("parse-bonus-effects: ok");
