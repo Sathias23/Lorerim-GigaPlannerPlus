@@ -868,13 +868,13 @@
         {
           "type": "derivedStat",
           "stat": "meleeDamage",
-          "value": -40,
+          "value": -20,
           "isPercent": true
         },
         {
           "type": "derivedStat",
           "stat": "rangedDamage",
-          "value": -40,
+          "value": -20,
           "isPercent": true
         },
         {

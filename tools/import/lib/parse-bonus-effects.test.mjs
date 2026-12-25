@@ -115,6 +115,25 @@ assertEffects(parseBonusEffects("You gain 75 armor rating and gain 5% armor pene
   { type: "derivedStat", stat: "armorPenetrationRanged", value: 5, isPercent: true },
 ]);
 
+assertEffects(parseBonusEffects("Armor rating and weapon damage is reduced by 20%."), [
+  { type: "derivedStat", stat: "armorRating", value: -20, isPercent: false },
+  { type: "derivedStat", stat: "meleeDamage", value: -20, isPercent: true },
+  { type: "derivedStat", stat: "rangedDamage", value: -20, isPercent: true },
+]);
+
+assertEffects(parseBonusEffects("Weapon damage is reduced by 20%."), [
+  { type: "derivedStat", stat: "meleeDamage", value: -20, isPercent: true },
+  { type: "derivedStat", stat: "rangedDamage", value: -20, isPercent: true },
+]);
+
+assertEffects(parseBonusEffects("20% more bash damage."), [
+  { type: "derivedStat", stat: "meleeDamage", value: 20, isPercent: true },
+]);
+
+assertEffects(parseBonusEffects("You regenerate stamina 100% faster."), [
+  { type: "derivedStat", stat: "staminaRegen", value: 100, isPercent: true },
+]);
+
 for (const text of ["+25% critical hit chance", "25% critical hit chance"]) {
   assertEffects(parseBonusEffects(text), [
     { type: "derivedStat", stat: "criticalHitChance", value: 25, isPercent: true },
