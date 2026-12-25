@@ -109,6 +109,12 @@ assertEffects(
 
 assertEffects(parseBonusEffects("10% more damage with throwing knives."), []);
 
+assertEffects(parseBonusEffects("You gain 75 armor rating and gain 5% armor penetration."), [
+  { type: "derivedStat", stat: "armorRating", value: 75, isPercent: false },
+  { type: "derivedStat", stat: "armorPenetrationMelee", value: 5, isPercent: true },
+  { type: "derivedStat", stat: "armorPenetrationRanged", value: 5, isPercent: true },
+]);
+
 for (const text of ["+25% critical hit chance", "25% critical hit chance"]) {
   assertEffects(parseBonusEffects(text), [
     { type: "derivedStat", stat: "criticalHitChance", value: 25, isPercent: true },

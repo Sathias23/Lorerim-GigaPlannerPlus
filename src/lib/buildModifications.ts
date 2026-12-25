@@ -9,6 +9,7 @@ import {
   getCharacterOptionExtension,
   getPerkExtension,
 } from "@/extensions/loadExtensions";
+import { getRankedPerkEffects } from "@/lib/perkRanks";
 import type { BuildState } from "@/engine/buildEngine";
 import type { SourcedEffect } from "@/lib/trackedStats";
 
@@ -178,12 +179,13 @@ export function collectBuildChanges(game: GameData, state: BuildState): Collecte
     const perk = getPerkById(game, perkId);
     if (!perk) continue;
 
-    if (perk.effects.length > 0) {
+    const effects = getRankedPerkEffects(game, perk, state.selectedPerkIds);
+    if (effects.length > 0) {
       pushModification(
         collected,
         {
           source: { name: perk.name },
-          effects: perk.effects,
+          effects,
         },
         perkId,
       );

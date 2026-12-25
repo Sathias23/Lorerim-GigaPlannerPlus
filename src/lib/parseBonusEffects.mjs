@@ -891,13 +891,6 @@ function parseRulesOnText(rawText, fullText = rawText) {
       },
     },
     {
-      pattern: /you\s+gain\s+(\d+)\s+armor\s+rating/gi,
-      apply(match) {
-        if (hasConditionalTail(text, match)) return;
-        effects.push(derived("armorRating", Number(match[1]), false));
-      },
-    },
-    {
       pattern: /(?:gain\s+)?(\d+)\s+armor\s+rating/gi,
       apply(match) {
         if (hasConditionalTail(text, match)) return;

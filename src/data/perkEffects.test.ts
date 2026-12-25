@@ -19,6 +19,16 @@ describe("perk effects match their descriptions", () => {
     expect(checked.filter((entry) => entry.granted !== entry.stated)).toEqual([]);
   });
 
+  it("grants the flat armor rating Sound Body states", () => {
+    for (const id of ["finesse-sound-body", "finesse-sound-body-r2"]) {
+      const perk = perks.find((entry) => entry.id === id);
+      const stated = Number(perk?.description?.match(/gain (\d+) armor rating/)?.[1]);
+      expect(perk?.effects).toContainEqual(
+        expect.objectContaining({ stat: "armorRating", value: stated }),
+      );
+    }
+  });
+
   it("does not credit throwing knife damage to other weapons", () => {
     const sharpThrow = perks.find((perk) => perk.id === "marksman-sharp-throw");
     expect(sharpThrow?.description).toContain("more damage with throwing knives");
