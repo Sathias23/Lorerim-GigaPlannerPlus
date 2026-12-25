@@ -63,8 +63,8 @@
         "marksman": 15,
         "evasion": 10,
         "sneak": 10,
-        "wayfarer": 0,
-        "finesse": 10,
+        "wayfarer": 10,
+        "finesse": 0,
         "speech": 0,
         "alchemy": 10,
         "illusion": 0,
@@ -339,7 +339,7 @@
       "description": "The Altmer of Summerset Isle are called \"High\" Elves in the Empire, describing both their physical appearance and their snobbish personality. The arcane ability of High Elves surpasses all other races in Tamriel. Their Highborn ability grants them increased magicka and spell power. They are weak in physical combat, however, but their magic affinity makes them less susceptible to elemental damage.",
       "bonuses": [
         "Highborn: High elf blood grants great affinity to magicka. Magicka regenerates 50% faster, spells are 5% more powerful and last longer.",
-        "Weakness to Elements: High elves are more resistant to all elements. Fire, frost, and shock deal 10% less damage to you."
+        "Resistance to Elements: High elves are more resistant to all elements. Fire, frost, and shock deal 10% less damage to you."
       ],
       "startingAttributes": {
         "health": 100,

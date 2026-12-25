@@ -350,7 +350,67 @@
       "prerequisites": [
         "alchemy-alkahest"
       ],
-      "description": "When you shout, your blood turns poisonous for 15 seconds. The next time you get hit with a weapon, retaliate with a powerful poisonous strike that deals 50 points of poison damage per second for 10 seconds.",
+      "description": "When you shout, your blood turns poisonous for 15 seconds. The next time you get hit with a weapon, retaliate with a powerful poisonous strike that 15 points of poison, disease and true damage per second for 15 seconds.",
+      "effects": [],
+      "prerequisitesAny": []
+    },
+    {
+      "id": "alchemy-that-which-does-not-kill-you",
+      "name": "That Which Does Not Kill You...",
+      "skillReq": 100,
+      "position": {
+        "x": 10,
+        "y": 4
+      },
+      "prerequisites": [
+        "alchemy-world-serpent"
+      ],
+      "description": "Upon learning this perk, you imbibe a deadly toxin, taking 150 damage per second. If you survive for 60 seconds, you receive 3 perk points and a permanent 25% bonus to all potions and poisons you make.",
+      "effects": [],
+      "prerequisitesAny": []
+    },
+    {
+      "id": "alchemy-lab-skeever",
+      "name": "Lab Skeever",
+      "skillReq": 50,
+      "position": {
+        "x": 14,
+        "y": 26
+      },
+      "prerequisites": [
+        "alchemy-stimulants"
+      ],
+      "description": "For 20 seconds after using any alchemy lab, beneficial potions you drink last 15 times longer and are 10% stronger.",
+      "effects": [],
+      "prerequisitesAny": []
+    },
+    {
+      "id": "alchemy-stimulants",
+      "name": "Stimulants",
+      "skillReq": 20,
+      "position": {
+        "x": 1,
+        "y": 33
+      },
+      "prerequisites": [
+        "alchemy-alchemical-lore"
+      ],
+      "description": "When you use a beneficial potion or ingredient, you regenerate 0.5% of your Magicka and Stamina per second for 120 seconds.",
+      "effects": [],
+      "prerequisitesAny": []
+    },
+    {
+      "id": "alchemy-amplify-lethality",
+      "name": "Amplify Lethality",
+      "skillReq": 90,
+      "position": {
+        "x": 5,
+        "y": 11
+      },
+      "prerequisites": [
+        "alchemy-alkahest"
+      ],
+      "description": "Grants the \"Amplify Lethality\" power. Once a day, point at a victim to silently reduce their poison resistance by 100% for 10 seconds.",
       "effects": [],
       "prerequisitesAny": []
     }

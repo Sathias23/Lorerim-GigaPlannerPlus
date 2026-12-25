@@ -19,7 +19,7 @@ import { diffBuildStates, isListField } from "../diff";
 import { MAX_OPS, applyOp, type Op } from "../ops";
 import { DEFAULT_PLANNER_URL } from "../plannerLink";
 import { getSkillGrowthCap } from "../skillCaps";
-import { connectTestClient, type TestClient, type ToolCallOutcome } from "../testClient";
+import { connectTestClient, getTightSkillCapAppData, type TestClient, type ToolCallOutcome } from "../testClient";
 import {
   APPLY_CHANGES_TOOL,
   applyChanges,
@@ -41,6 +41,7 @@ afterAll(async () => {
 const appData = getTestAppData();
 const game = getTestGameData();
 const { baseLevel, maxPlayerLevel } = game.mechanics.leveling;
+const tightCapAppData = getTightSkillCapAppData();
 
 // The shared build link from src/engine/buildCodec.crossVersion.test.ts (v2, 59 perks, level 50).
 const USER_BUILD_CODE_V2 =
@@ -85,6 +86,13 @@ function replay(code: string | undefined, ops: readonly Op[]): BuildState {
     state = result.state;
   }
   return state;
+}
+
+/** Applies `ops` to a fresh build under the lower global skill cap. */
+function applyWithTightCap(ops: readonly Op[]): ApplyChangesOutput {
+  const result = applyChanges(tightCapAppData, { ops });
+  if (!result.ok) throw new Error(result.message);
+  return result.output;
 }
 
 async function applyOk(args: Record<string, unknown>): Promise<ApplyChangesOutput> {
@@ -341,8 +349,8 @@ describe(`${APPLY_CHANGES_TOOL} player-level raise warnings`, () => {
     expect(warning!.message).toContain(`Marksman to ${growthCap}`);
   });
 
-  it("names the global skill cap when that is what the requested level breaks", async () => {
-    const { maxSkillAbovePlayerLevel } = game.mechanics.leveling;
+  it("names the global skill cap when that is what the requested level breaks", () => {
+    const { maxSkillAbovePlayerLevel } = tightCapAppData.game.mechanics.leveling;
     const over = 10;
     const probe = replay(undefined, [
       { op: "set_race", id: "nord" },
@@ -366,7 +374,7 @@ describe(`${APPLY_CHANGES_TOOL} player-level raise warnings`, () => {
       { op: "set_skill_level", skill: "marksman", level },
     ];
 
-    const output = await applyOk({ ops });
+    const output = applyWithTightCap(ops);
 
     expect(output.warnings).toEqual([
       expect.objectContaining({
@@ -432,8 +440,8 @@ describe(`${APPLY_CHANGES_TOOL} player-level raise warnings`, () => {
     expect(output.warnings[0]!.message).toContain(`Treat level ${baseLevel} as failed`);
   });
 
-  it("reports the lower cap, and the higher level needed, for a skill over both caps", async () => {
-    const { maxSkillAbovePlayerLevel, skillLevelIncreasesPerPlayerLevel } = game.mechanics.leveling;
+  it("reports the lower cap, and the higher level needed, for a skill over both caps", () => {
+    const { maxSkillAbovePlayerLevel, skillLevelIncreasesPerPlayerLevel } = tightCapAppData.game.mechanics.leveling;
     const requestedLevel = baseLevel + 1;
     const level = 70;
     const setup: Op[] = [
@@ -450,7 +458,7 @@ describe(`${APPLY_CHANGES_TOOL} player-level raise warnings`, () => {
       baseLevel + Math.ceil((level - getSkillGrowthCap(game, probe, "marksman", baseLevel)!) / skillLevelIncreasesPerPlayerLevel);
     const globalNeed = level - maxSkillAbovePlayerLevel;
 
-    const output = await applyOk({ ops: [...setup, { op: "set_skill_level", skill: "marksman", level }] });
+    const output = applyWithTightCap([...setup, { op: "set_skill_level", skill: "marksman", level }]);
 
     const rows = output.warnings[0]!.skills.filter((row) => row.skill.id === "marksman");
     expect(rows).toEqual([
@@ -465,7 +473,7 @@ describe(`${APPLY_CHANGES_TOOL} player-level raise warnings`, () => {
     expect(output.warnings[0]!.message).toContain(`Marksman to ${growthCap}`);
 
     // Following the advice keeps the requested level.
-    const lowered = await applyOk({ ops: [...setup, { op: "set_skill_level", skill: "marksman", level: growthCap }] });
+    const lowered = applyWithTightCap([...setup, { op: "set_skill_level", skill: "marksman", level: growthCap }]);
     expect(lowered.evaluation.playerLevel).toBe(requestedLevel);
     expect(lowered.warnings).toEqual([]);
   });
@@ -597,10 +605,14 @@ describe(`${APPLY_CHANGES_TOOL} on an existing build`, () => {
 
   it("keeps the widest realistic response under 10k tokens", async () => {
     const perkId = decodeBuild(USER_BUILD_CODE_V2, game).selectedPerkIds[0]!;
+    const minorSkills = ["smithing", "block", "one-handed", "two-handed", "heavy-armor", "evasion"].slice(
+      0,
+      game.manifest.limits.minorSkills,
+    );
     const ops: Op[] = [
       { op: "set_minor_skills", skills: [] },
       { op: "set_major_skills", skills: ["alchemy", "speech", "enchanting"] },
-      { op: "set_minor_skills", skills: ["smithing", "block", "one-handed", "two-handed", "heavy-armor", "evasion"] },
+      { op: "set_minor_skills", skills: minorSkills },
       { op: "set_race", id: "argonian" },
       { op: "set_player_level", level: 40 },
       { op: "remove_perk", id: perkId },
