@@ -82,11 +82,21 @@ function raceBonusName(bonus) {
   return bonus.split(":")[0]?.trim().toLowerCase() ?? "";
 }
 
-function mergeRaceBonuses(imported, prior = []) {
+function raceBonusDescription(bonus) {
+  return bonus.split(":").slice(1).join(":").trim().toLowerCase();
+}
+
+/** Keep planner-only bonuses, but drop one whose ability was only renamed in the plugins. */
+export function mergeRaceBonuses(imported, prior = []) {
   if (imported.length === 0) return prior;
 
   const importedNames = new Set(imported.map(raceBonusName));
-  const preserved = prior.filter((bonus) => !importedNames.has(raceBonusName(bonus)));
+  const importedDescriptions = new Set(imported.map(raceBonusDescription).filter(Boolean));
+  const preserved = prior.filter(
+    (bonus) =>
+      !importedNames.has(raceBonusName(bonus)) &&
+      !importedDescriptions.has(raceBonusDescription(bonus)),
+  );
   return [...imported, ...preserved];
 }
 
@@ -124,7 +134,8 @@ function findPriorRace(existingById, id, raceEdid) {
   );
 }
 
-function mergeImportedRaceStats(prior, importedStats) {
+/** The starting-skills menu sets every skill when it closes, so its racial values beat RACE DATA. */
+function mergeImportedRaceStats(prior, importedStats, menuSkills) {
   if (!importedStats) return {};
 
   return {
@@ -134,6 +145,7 @@ function mergeImportedRaceStats(prior, importedStats) {
     regen: importedStats.regen,
     startingSkills: {
       ...importedStats.startingSkills,
+      ...menuSkills,
       destiny: prior?.startingSkills?.destiny ?? 1,
       traits: prior?.startingSkills?.traits ?? 0,
     },
@@ -198,6 +210,7 @@ export function transformRaceRecords(
   derived = {},
   scanContext = {},
   plugins = [],
+  menuSkillsByRace = {},
 ) {
   const existing = JSON.parse(readFileSync(racesPath, "utf8"));
   const existingById = new Map(existing.races.map((race) => [race.id, race]));
@@ -216,7 +229,11 @@ export function transformRaceRecords(
       const source = lorerimByEdid.get(record.edid) ?? record;
       const importedBonuses = collectRaceBonuses(record.edid, abilityByKey);
       const bonuses = mergeRaceBonuses(importedBonuses, prior?.bonuses ?? []);
-      const importedStats = mergeImportedRaceStats(prior, parseRaceData(source.data));
+      const importedStats = mergeImportedRaceStats(
+        prior,
+        parseRaceData(source.data),
+        menuSkillsByRace[id],
+      );
 
       return {
         ...(prior ?? {
@@ -268,6 +285,7 @@ export async function importRaces(context) {
     context.derived,
     { mastersByPath: context.scan.mastersByPath },
     context.plugins,
+    context.economy?.startingSkills?.raceSkills,
   );
 
   return {

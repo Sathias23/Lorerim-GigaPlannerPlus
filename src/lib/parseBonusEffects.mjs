@@ -776,7 +776,7 @@ function parseRulesOnText(rawText, fullText = rawText) {
     },
     {
       pattern:
-        /health,\s*magicka\s+and\s+stamina\s+are\s+increased\s+by\s+(\d+)\s+each/gi,
+        /health,\s*(?:magicka,?\s+and\s+stamina|stamina,?\s+and\s+magicka)\s+(?:increase|are\s+increased)\s+by\s+(\d+)/gi,
       apply(match) {
         const value = Number(match[1]);
         effects.push(attribute("health", value));
@@ -935,6 +935,16 @@ function parseRulesOnText(rawText, fullText = rawText) {
       },
     },
     {
+      pattern:
+        /health,\s*(?:magicka,?\s+and\s+stamina|stamina,?\s+and\s+magicka)\s+increase\s+by\s+\d+\s+and\s+regenerate\s+(\d+)%\s+faster/gi,
+      apply(match) {
+        const value = Number(match[1]);
+        effects.push(derived("healthRegen", value));
+        effects.push(derived("magickaRegen", value));
+        effects.push(derived("staminaRegen", value));
+      },
+    },
+    {
       pattern: /magicka\s+regenerates?\s+(\d+)%\s+faster/gi,
       apply(match) {
         effects.push(derived("magickaRegen", Number(match[1])));
@@ -1033,6 +1043,9 @@ function parseRulesOnText(rawText, fullText = rawText) {
       apply(match) {
         const before = text.slice(Math.max(0, match.index - 30), match.index);
         if (/\bdeal\s*$/i.test(before.trimEnd())) return;
+        // Throwing knives have no stat of their own; don't credit them to other weapons.
+        const after = text.slice(match.index + match[0].length);
+        if (/^\s+with\s+throwing\s+kni(?:fe|ves)\b/i.test(after)) return;
         applyGenericDamageBoost(effects, fullText, Number(match[1]));
       },
     },
@@ -1109,12 +1122,6 @@ function parseRulesOnText(rawText, fullText = rawText) {
       pattern: /(\d+)%\s+more\s+armor\s+rating/gi,
       apply(match) {
         effects.push(derived("armorRating", Number(match[1])));
-      },
-    },
-    {
-      pattern: /\+(\d+)%\s+critical\s+hit\s+chance/gi,
-      apply(match) {
-        effects.push(derived("criticalHitChance", Number(match[1])));
       },
     },
     {

@@ -94,6 +94,29 @@ assertEffects(
 
 assertEffects(
   parseBonusEffects(
+    "Health, Stamina and Magicka increase by 40 and regenerate 80% faster, you can run or swim without exertion.",
+  ),
+  [
+    { type: "attribute", stat: "health", value: 40 },
+    { type: "attribute", stat: "magicka", value: 40 },
+    { type: "attribute", stat: "stamina", value: 40 },
+    { type: "derivedStat", stat: "healthRegen", value: 80, isPercent: true },
+    { type: "derivedStat", stat: "magickaRegen", value: 80, isPercent: true },
+    { type: "derivedStat", stat: "staminaRegen", value: 80, isPercent: true },
+    { type: "flag", stat: "noSprintCost" },
+  ],
+);
+
+assertEffects(parseBonusEffects("10% more damage with throwing knives."), []);
+
+for (const text of ["+25% critical hit chance", "25% critical hit chance"]) {
+  assertEffects(parseBonusEffects(text), [
+    { type: "derivedStat", stat: "criticalHitChance", value: 25, isPercent: true },
+  ]);
+}
+
+assertEffects(
+  parseBonusEffects(
     "Movement is 10 percent faster and 20 percent when sprinting, stamina increased by 60, restore 1 stamina per second, most slow effects don't affect you.",
   ),
   [

@@ -51,13 +51,14 @@ npm run import:lorerim -- --install "D:\Wabbajack\Modlists\Lorerim" --only perks
 | `import:birthsigns` | `importers/birthsigns.mjs` | `birthsigns.json` |
 | `import:deities` | `importers/deities.mjs` | `deities.json` |
 | `import:supernatural` | `importers/supernatural.mjs` | `supernatural.json` |
+| `import:mechanics` | `importers/mechanics.mjs` | `mechanics.json` (skill economy only) |
 
 Standalone domain scripts re-scan plugins (same skip cache as the parent). Use `import:lorerim --only <domains>` when you want one scan and a subset of outputs.
 
 `import-lorerim.mjs` reads **Skyrim plugin files** (`.esp` / `.esm`) from your LoreRim install.
 
 1. **MO2 profile** — active profile from `ModOrganizer.ini` (`modlist.txt` + `loadorder.txt`)
-2. **Plugin files** — each plugin in load order is read from the winning MO2 mod folder (`modlist.txt`, bottom wins), except **`LoreRim - xEdit64 Output`** and **`LoreRim - Synthesis Output`**, which always override the same plugin name from upstream mods
+2. **Plugin files** — each plugin in load order is read from the winning MO2 mod folder (`modlist.txt` lists the highest-priority mod first, so the top one wins), except **`LoreRim - xEdit64 Output`** and **`LoreRim - Synthesis Output`**, which always override the same plugin name from upstream mods
 3. **Records** — when the same Editor ID appears in multiple plugins, the **last** plugin in `loadorder.txt` wins
 4. **Non-mechanics plugins** — plugins with no PERK/SPEL/RACE/MESG/QUST/AVIF/FLST/MGEF records (textures, meshes, etc.) are classified once and skipped on later runs via `tools/import/cache/non-mechanics-plugins.json`. Use `--rescan-plugins` to rebuild that cache.
 
@@ -68,6 +69,7 @@ Standalone domain scripts re-scan plugins (same skip cache as the parent). Use `
 | Growl / Sacrilege AVIF menus (`Werebeast` / `Werewolf`, `Vampire Lord`) | `data/game/perks/werewolf.json`, `vampire.json` |
 | Biggie Traits `Traits_AbilityList` (FLST + FLM patches) trait ability spells | `data/game/traits.json` |
 | Playable races | `data/game/races.json` |
+| `StaticSkillLeveling.ini` + `Experience.ini` (highest-priority enabled mod), `Starting Skills.esp` quest script | `data/game/mechanics.json` skill economy, `manifest.json` major/minor limits, racial starting skills |
 | Big Tweaks `REQ_Ability_Birthsign_*` + `doom*MSG` | `data/game/birthsigns.json` |
 | Wintersun altar deity MGEF descriptions + worship tenets | `data/game/deities.json` |
 | Requiem `REQ_Vampire_*` / `REQ_Werewolf_*` ability spells; Classical Lichdom `NecroPhyMsg*` + curse SPEL when present | `data/game/supernatural.json` (phylactery rates/thresholds refresh from install; Magicka Weave installs clear thresholds) |
@@ -80,7 +82,7 @@ Standalone domain scripts re-scan plugins (same skip cache as the parent). Use `
 | `--dry-run` | Parse and print a summary without writing files |
 | `--plugin-limit <n>` | Scan only the first N plugins (debug) |
 | `--rescan-plugins` | Reclassify every plugin; ignore the non-mechanics skip cache |
-| `--only <domains>` | Comma-separated domains for `import:lorerim` only: `perks`, `traits`, `races`, `birthsigns`, `deities`, `supernatural`, `manifest` |
+| `--only <domains>` | Comma-separated domains for `import:lorerim` only: `perks`, `traits`, `races`, `birthsigns`, `deities`, `supernatural`, `mechanics`, `manifest` |
 | `--help`, `-h` | Show usage |
 
 ### Runtime
@@ -114,13 +116,14 @@ Perk trees are built from the final merged **`AVIF`** perk trees (what the game 
 | Default layout for newly added perks (curated coords from `data/game/perks` via `giga-planner-layout.json`, or prerequisite graph) | Perk `position` and `grid` per skill tree (matched by skill + perk name; multi-rank stacks share one cell) |
 | Multiple AVIF parents for one perk → `prerequisitesAny` (OR) | Stable perk `id`, `prerequisites` / `prerequisitesAny` wiring, explicit `costsPerkPoint: true`, and hand-tuned `effects` (matched by skill + name + `skillReq`) |
 | All traits from `Traits_AbilityList` (base FormList + FLM additions) | — |
-| Race names, descriptions, ability bonuses (`REQ_Ability_Race_*`), starting skills/attributes from RACE `DATA`, parsed race `effects` in `race-effects.json` | race `speedBonus` / `attributeBonus` when not in `DATA` |
+| Race names, descriptions, ability bonuses (`REQ_Ability_Race_*`), starting attributes from RACE `DATA`, starting skills from the `Starting Skills.esp` menu script (RACE `DATA` when it is missing), parsed race `effects` in `race-effects.json` | race `speedBonus` / `attributeBonus` when not in `DATA`; bonuses with no plugin record, unless their text matches an imported one (a renamed ability) |
 | Birthsign names, bonuses, groups | — (birthsign `effects` are re-parsed from bonus text each import) |
-| Deity names, shrine/follower/devotee/tenets text, racial starting deities, can-follow races, shrine locations (lorerim.com guide) | — (deity `effects` are re-parsed from shrine text each import) |
+| Deity names, shrine/follower/devotee/tenets text, racial starting deities, can-follow races | `shrineLocations`, which are not in the plugins and are maintained by hand; race rules the plugins only partly state (deity `effects` are re-parsed from shrine text each import) |
 | Vampirism stage bonuses (`REQ_Vampire_StageN`, including newly added stages), werewolf human-form bonuses (`REQ_Werewolf_HumanForm`), racial curse abilities | Hand-tuned stage/form names & narrative `description`, stage `bonusDetails`, and hand-tuned `effects` (plugin `bonus` text refreshes); racial bonus **names** (plugin description text refreshes) |
 | Classical Lichdom phylactery (`NecroPhyMsg*`, UndeathFixes) — `perSoul` rates + threshold list | Lich form narrative `description` / `effects` / `bonusDetails`; threshold `effects` & `bonusDetails` (e.g. Tempered Form fire resist) |
 | Prelude Magicka Weave AVIF (`Magicka Weave` / `Lich`) → `perks/lich.json` | Phylactery thresholds cleared when that mode is detected |
-| `manifest.json` → `version` (from installed Wabbajack list) | `manifest.json` limits, skills, and other fields |
+| `manifest.json` → `version` (from installed Wabbajack list) and `limits.majorSkills` / `limits.minorSkills` | Other `manifest.json` limits, skills, and other fields |
+| `mechanics.json` → `skillPointsPerLevel`, `skillLevelIncreasesPerPlayerLevel`, `skillLevelCosts` costs, `maxSkillAbovePlayerLevel`, `standardMaxPlayerLevel`, `majorSkillBonus`, `minorSkillBonus` | Everything else in `mechanics.json`, and any value whose source file is missing or uses a setting the planner can't model (the import prints a warning) |
 
 When `effects` is empty, the importer parses the `bonus` text with rule-based patterns in `lib/parse-bonus-effects.mjs` (percent modifiers, attribute flat bonuses, common weapon/resist phrases). Conditional or narrative-only bonuses may stay empty until rules are extended.
 
@@ -145,10 +148,6 @@ After metadata enrichment, **unanchored perks are removed** from each tree: node
 - **Classical Lichdom / phylactery** (`UndeathFixes.esp` and/or `NecroPhyMsg*` MESG) — empty `perks/lich.json` placeholder; `supernatural.json` phylactery `maxSouls` / `perSoul` rates and thresholds refresh from messages + Classical script defaults (Magicka Flood base +50 with +4 magicka/soul, Barrier +2 armor / 0.5% absorb). Magicka Flood / Lich Barrier copy uses script-accurate rates when MESG text is stale.
 - **Prelude Magicka Weave** (`PreludeToPurgatory.esp` or AVIF FULL `Magicka Weave` / `Lich`) — import `perks/lich.json` like other supernatural trees; phylactery thresholds are cleared.
 - **Neither** — preserve the existing planner `lichdom` section.
-
-### Not imported yet
-
-- `data/game/mechanics.json`
 
 ### Imported with perks
 
@@ -203,6 +202,7 @@ tools/import/
     races.mjs
     birthsigns.mjs
     deities.mjs
+    mechanics.mjs
     manifest.mjs
   lib/
     import-cli.mjs         # shared CLI args and paths
@@ -215,7 +215,7 @@ tools/import/
     append-missing-perks.mjs # supplemental perk nodes + metadata application
     avif-perk-tree.mjs     # AVIF perk tree parser (player-visible layout)
     avif-perk-membership.mjs # AVIF membership index + planner diff helpers
-    deity-eligibility.mjs  # Wintersun deity follow rules from plugins + guide
+    deity-eligibility.mjs  # Wintersun deity follow rules from plugins, with existing data as fallback
     deity-faith-from-plugins.mjs # Wintersun MGEF + worship MESG faith effect extraction
     destiny-config.mjs     # Subclasses of Skyrim destiny tree layout parser
     supernatural-perk-skills.mjs # Werewolf/Vampire/Lich AVIF skill ids and FULL-name map
@@ -239,6 +239,7 @@ tools/import/
     plugin-skip-cache.mjs  # persistent skip list for non-mechanics plugins
     prune-orphan-perks.mjs # remove unanchored perk nodes after metadata enrichment
     skill-constants.mjs    # skill id ordering
+    skill-economy.mjs      # skill economy from mod INIs + Starting Skills.esp
     trait-ability-list.mjs # Biggie Traits FormList spell collection
     transform-utils.mjs    # shared string/json helpers
 ```

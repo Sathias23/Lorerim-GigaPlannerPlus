@@ -6,7 +6,7 @@ import {
   normalizeAltarKey,
   resolveDeityEligibility,
 } from "../lib/deity-eligibility.mjs";
-import { cleanDescription, cleanName, slugify } from "../lib/transform-utils.mjs";
+import { cleanDescription, cleanName, loadJsonIfExists, slugify } from "../lib/transform-utils.mjs";
 import { parseBonusEffects } from "../lib/parse-bonus-effects.mjs";
 import {
   extractFaithEffectsFromPlugins,
@@ -165,7 +165,9 @@ export function transformDeityRecords(
       race: eligibility.race || prior?.race || "All",
       starting: eligibility.starting || prior?.starting || "",
       requirement: eligibility.requirement || requirement || prior?.requirement || "None",
-      shrineLocations: eligibility.shrineLocations ?? prior?.shrineLocations ?? [],
+      shrineLocations: eligibility.shrineLocations?.length
+        ? eligibility.shrineLocations
+        : (prior?.shrineLocations ?? []),
       effects: parseBonusEffects(shrine !== "-" ? shrine : "-"),
     });
   }
@@ -182,6 +184,7 @@ export async function importDeities(context) {
     mesgRecords: context.scan.wintersunMesgRecords,
     questRecords: context.scan.questRecords,
     spellRecords: context.scan.spellRecords,
+    plannerDeities: loadJsonIfExists(context.paths.deitiesPath).deities,
   });
 
   const deities = transformDeityRecords(

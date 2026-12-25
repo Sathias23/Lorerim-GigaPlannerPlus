@@ -21,12 +21,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { BugReportButton } from "@/components/BugReportButton";
 import { ImportedBuildBadge } from "@/components/ImportedBuildBadge";
+import { ImportNotice } from "@/components/ImportNotice";
 import { ImportedBuildVersionWarning } from "@/components/ImportedBuildVersionWarning";
 import { SoftRenderBoundary } from "@/components/layout/SoftRenderBoundary";
 import { StorageMonitor } from "@/components/StorageMonitor";
 import type { GameData } from "@/data/schemas";
 import {
   decodeBuildPackage,
+  getSkillsDroppedByImport,
   tryEncodeSavedBuild,
 } from "@/engine/buildCodec";
 import type { BuildState } from "@/engine/buildEngine";
@@ -42,6 +44,7 @@ import {
   parseExportedLibrary,
   readBackupFile,
 } from "@/lib/buildIO";
+import { formatDroppedSkillsNotice } from "@/lib/skillSelectionLimits";
 import { cn } from "@/lib/utils";
 import {
   getImportedBuildVersionMismatch,
@@ -299,6 +302,8 @@ interface TransferSidebarProps {
   importFeedback: ImportFeedback | null;
   importVersionWarning: ImportedBuildVersionMismatch | null;
   onDismissImportVersionWarning: () => void;
+  droppedSkillsNotice: string | null;
+  onDismissDroppedSkillsNotice: () => void;
   fileInputRef: RefObject<HTMLInputElement | null>;
   fileDragOver: boolean;
   onFileDragOver: (event: DragEvent<HTMLButtonElement>) => void;
@@ -322,6 +327,8 @@ function TransferSidebar({
   importFeedback,
   importVersionWarning,
   onDismissImportVersionWarning,
+  droppedSkillsNotice,
+  onDismissDroppedSkillsNotice,
   fileInputRef,
   fileDragOver,
   onFileDragOver,
@@ -398,6 +405,16 @@ function TransferSidebar({
                       errorLabel={labels.importedVersionMismatchError}
                       dismissLabel={labels.dismissImportedVersionWarning}
                       onDismiss={onDismissImportVersionWarning}
+                    />
+                  </div>
+                )}
+                {droppedSkillsNotice && (
+                  <div className="pt-2">
+                    <ImportNotice
+                      level="warning"
+                      message={droppedSkillsNotice}
+                      dismissLabel={labels.dismissImportedSkillsDropped}
+                      onDismiss={onDismissDroppedSkillsNotice}
                     />
                   </div>
                 )}
@@ -716,6 +733,7 @@ export function BuildsPage() {
 
   const [codeInput, setCodeInput] = useState("");
   const [importFeedback, setImportFeedback] = useState<ImportFeedback | null>(null);
+  const [droppedSkillsNotice, setDroppedSkillsNotice] = useState<string | null>(null);
   const [importVersionWarning, setImportVersionWarning] =
     useState<ImportedBuildVersionMismatch | null>(null);
   const [fileDragOver, setFileDragOver] = useState(false);
@@ -775,6 +793,7 @@ export function BuildsPage() {
   const handleImportCode = (replaceActive: boolean) => {
     try {
       const decoded = decodeBuildPackage(codeInput.trim(), gameData.game);
+      const droppedSkillIds = getSkillsDroppedByImport(codeInput.trim(), gameData.game);
       const versionMismatch = getImportedBuildVersionMismatch(
         decoded.sourceModpackVersion,
         modpackVersion,
@@ -787,9 +806,13 @@ export function BuildsPage() {
         showSuccess(labels.importedAsNew, "code");
       }
       setImportVersionWarning(versionMismatch);
+      setDroppedSkillsNotice(
+        formatDroppedSkillsNotice(labels.importedSkillsDropped, gameData.game, droppedSkillIds),
+      );
       setCodeInput("");
     } catch {
       setImportVersionWarning(null);
+      setDroppedSkillsNotice(null);
       setImportFeedback({
         type: "error",
         message: allLabels.errors.invalidBuildCode,
@@ -1078,6 +1101,7 @@ export function BuildsPage() {
               if (importVersionWarning) {
                 setImportVersionWarning(null);
               }
+              setDroppedSkillsNotice(null);
             }}
             onImportCode={handleImportCode}
             onCopyActiveCode={handleCopyActiveCode}
@@ -1086,6 +1110,8 @@ export function BuildsPage() {
             importFeedback={importFeedback}
             importVersionWarning={importVersionWarning}
             onDismissImportVersionWarning={() => setImportVersionWarning(null)}
+            droppedSkillsNotice={droppedSkillsNotice}
+            onDismissDroppedSkillsNotice={() => setDroppedSkillsNotice(null)}
             fileInputRef={fileInputRef}
             fileDragOver={fileDragOver}
             onFileDragOver={(e) => {

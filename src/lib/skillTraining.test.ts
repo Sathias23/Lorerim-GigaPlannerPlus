@@ -62,9 +62,12 @@ describe("skillTraining", () => {
   });
 
   it("waives one tier cost per trained level", () => {
-    expect(computeTrainingSkillPointCredit(game.mechanics, game, [3, 0, 0, 0])).toBe(3);
-    expect(computeTrainingSkillPointCredit(game.mechanics, game, [0, 2, 0, 0])).toBe(4);
-    expect(computeTrainingSkillPointCredit(game.mechanics, game, [5, 1, 0, 0])).toBe(7);
+    const [first, second] = game.mechanics.leveling.skillLevelCosts.map((tier) => tier.cost);
+    const credit = (ranges: number[]) =>
+      computeTrainingSkillPointCredit(game.mechanics, game, ranges);
+    expect(credit([3, 0, 0, 0])).toBe(3 * first);
+    expect(credit([0, 2, 0, 0])).toBe(2 * second);
+    expect(credit([5, 1, 0, 0])).toBe(5 * first + second);
   });
 
   it("does not clamp training counts to the global earned budget", () => {
@@ -114,19 +117,21 @@ describe("skillTraining", () => {
       majorSkillIds: ["block"],
       characterOptionChoices: { "oghma-infinium": "claimed" },
       oghmaSkillIds: ["block"],
-      skillLevels: { block: 30 },
-      skillTrainingRanges: { block: [25, 5, 0, 0] },
+      skillLevels: { block: 50 },
+      skillTrainingRanges: { block: [25, 25, 0, 0] },
     });
     const floor = getEffectiveSkillFloor(game, state, "block");
     const normalized = normalizeTrainingRangesForSkill(
       game,
       state,
       "block",
-      [25, 5, 0, 0],
+      [25, 25, 0, 0],
       floor,
-      30,
+      50,
     );
 
-    expect(getSkillLevelRequiredForTrainingRanges(game, floor, normalized)).toBe(25);
+    expect(getSkillLevelRequiredForTrainingRanges(game, floor, normalized)).toBe(
+      50 - game.mechanics.oghmaInfinium.freeSkillLevels,
+    );
   });
 });
