@@ -307,6 +307,8 @@ Used in races, race-effects, traits, standing stones, deities, perks, and charac
 - **`perkPoints`** — bonus perk points added to the build budget (character options, etc.).
 - **`traitSlot`** — extra trait slot beyond `manifest.limits.traits`.
 
+Perk ranks (`<id>`, `<id>-r2`, …) each state the **total** at that rank, not the increase. When several ranks are taken, only the highest one that grants a stat counts (`src/lib/perkRanks.ts`).
+
 Perk `effects` are often empty because mechanical detail lives in `description` text. Populate `effects` when the planner should show the bonus in derived stats, or add an **`extension`** plugin when logic is dynamic (skill-scaled stats, crafting rules). See [`extensions/README.md`](../extensions/README.md).
 
 ---
