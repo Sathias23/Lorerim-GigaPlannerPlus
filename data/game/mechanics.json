@@ -4,76 +4,130 @@
     "maxPlayerLevel": 201,
     "standardMaxPlayerLevel": 101,
     "maxSkillLevel": 100,
-    "skillPointsPerLevel": 30,
+    "skillPointsPerLevel": 15,
     "perkPointsPerLevel": 1,
     "initialPerkPoints": 3,
-    "maxSkillAbovePlayerLevel": 50,
+    "maxSkillAbovePlayerLevel": 100,
     "maxTrainingSkillLevel": 90,
     "skillLevelIncreasesPerPlayerLevel": 5,
     "skillPointBaseline": "raceStarting",
     "playerLevelSkillBaseline": "skillFloor",
     "skillPointFreeThroughFloor": true,
     "skillFloorSources": [
-      { "type": "raceStarting" },
-      { "type": "selectedSkillBonus", "selection": "major", "bonusField": "majorSkillBonus" },
-      { "type": "selectedSkillBonus", "selection": "minor", "bonusField": "minorSkillBonus" }
+      {
+        "type": "raceStarting"
+      },
+      {
+        "type": "selectedSkillBonus",
+        "selection": "major",
+        "bonusField": "majorSkillBonus"
+      },
+      {
+        "type": "selectedSkillBonus",
+        "selection": "minor",
+        "bonusField": "minorSkillBonus"
+      }
     ],
     "skillLevelCosts": [
-      { "minLevel": 1, "maxLevel": 25, "cost": 1 },
-      { "minLevel": 26, "maxLevel": 50, "cost": 2 },
-      { "minLevel": 51, "maxLevel": 75, "cost": 3 },
-      { "minLevel": 76, "maxLevel": 100, "cost": 6 }
+      {
+        "minLevel": 1,
+        "maxLevel": 25,
+        "cost": 1
+      },
+      {
+        "minLevel": 26,
+        "maxLevel": 50,
+        "cost": 1
+      },
+      {
+        "minLevel": 51,
+        "maxLevel": 75,
+        "cost": 3
+      },
+      {
+        "minLevel": 76,
+        "maxLevel": 100,
+        "cost": 3
+      }
     ],
-    "attributePointsPerLevel": [5, 5, 5]
+    "attributePointsPerLevel": [
+      5,
+      5,
+      5
+    ]
   },
   "oghmaInfinium": {
     "perkPoints": 3,
-    "attributeBonus": [0, 0, 0],
+    "attributeBonus": [
+      0,
+      0,
+      0
+    ],
     "freeSkillLevels": 5,
     "maxSkills": 6
   },
-  "majorSkillBonus": 10,
-  "minorSkillBonus": 5,
+  "majorSkillBonus": 15,
+  "minorSkillBonus": 10,
   "derivedStats": [
     {
       "id": "magicResist",
       "label": "Magic Resist",
       "isPercent": true,
-      "prefactor": 1.0,
+      "prefactor": 1,
       "threshold": 150,
-      "weights": { "health": 0, "magicka": 1, "stamina": 0 }
+      "weights": {
+        "health": 0,
+        "magicka": 1,
+        "stamina": 0
+      }
     },
     {
       "id": "magickaRegen",
       "label": "Magicka Regen",
       "isPercent": true,
-      "prefactor": 8.0,
+      "prefactor": 8,
       "threshold": 100,
-      "weights": { "health": 0, "magicka": 1, "stamina": 0 }
+      "weights": {
+        "health": 0,
+        "magicka": 1,
+        "stamina": 0
+      }
     },
     {
       "id": "diseaseResist",
       "label": "Disease Resist",
       "isPercent": true,
-      "prefactor": 4.0,
+      "prefactor": 4,
       "threshold": 100,
-      "weights": { "health": 0, "magicka": 0, "stamina": 0.6 }
+      "weights": {
+        "health": 0,
+        "magicka": 0,
+        "stamina": 0.6
+      }
     },
     {
       "id": "poisonResist",
       "label": "Poison Resist",
       "isPercent": true,
-      "prefactor": 4.0,
+      "prefactor": 4,
       "threshold": 140,
-      "weights": { "health": 0, "magicka": 0, "stamina": 0.4 }
+      "weights": {
+        "health": 0,
+        "magicka": 0,
+        "stamina": 0.4
+      }
     },
     {
       "id": "staminaRegen",
       "label": "Stamina Regen",
       "isPercent": true,
-      "prefactor": 8.0,
+      "prefactor": 8,
       "threshold": 100,
-      "weights": { "health": 0, "magicka": 0, "stamina": 1 }
+      "weights": {
+        "health": 0,
+        "magicka": 0,
+        "stamina": 1
+      }
     },
     {
       "id": "moveSpeed",
@@ -81,39 +135,59 @@
       "isPercent": true,
       "prefactor": 0.75,
       "threshold": 125,
-      "weights": { "health": 0.2, "magicka": 0, "stamina": 0.8 }
+      "weights": {
+        "health": 0.2,
+        "magicka": 0,
+        "stamina": 0.8
+      }
     },
     {
       "id": "carryWeight",
       "label": "Carry Weight",
       "isPercent": false,
-      "prefactor": 4.0,
+      "prefactor": 4,
       "threshold": 110,
-      "weights": { "health": 0.8, "magicka": 0, "stamina": 0.2 }
+      "weights": {
+        "health": 0.8,
+        "magicka": 0,
+        "stamina": 0.2
+      }
     },
     {
       "id": "rangedDamage",
       "label": "Ranged Damage",
       "isPercent": true,
-      "prefactor": 4.0,
+      "prefactor": 4,
       "threshold": 150,
-      "weights": { "health": 0.2, "magicka": 0, "stamina": 0.8 }
+      "weights": {
+        "health": 0.2,
+        "magicka": 0,
+        "stamina": 0.8
+      }
     },
     {
       "id": "oneHandDamage",
       "label": "One-Hand Damage",
       "isPercent": true,
-      "prefactor": 4.0,
+      "prefactor": 4,
       "threshold": 150,
-      "weights": { "health": 0.5, "magicka": 0, "stamina": 0.5 }
+      "weights": {
+        "health": 0.5,
+        "magicka": 0,
+        "stamina": 0.5
+      }
     },
     {
       "id": "twoHandDamage",
       "label": "Two-Hand Damage",
       "isPercent": true,
-      "prefactor": 4.0,
+      "prefactor": 4,
       "threshold": 150,
-      "weights": { "health": 0.8, "magicka": 0, "stamina": 0.2 }
+      "weights": {
+        "health": 0.8,
+        "magicka": 0,
+        "stamina": 0.2
+      }
     },
     {
       "id": "unarmedDamage",
@@ -121,7 +195,11 @@
       "isPercent": false,
       "prefactor": 4.5,
       "threshold": 125,
-      "weights": { "health": 0.5, "magicka": 0, "stamina": 0.5 }
+      "weights": {
+        "health": 0.5,
+        "magicka": 0,
+        "stamina": 0.5
+      }
     }
   ]
 }

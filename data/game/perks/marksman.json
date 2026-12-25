@@ -43,7 +43,7 @@
       "prerequisites": [
         "marksman-ranged-combat-training"
       ],
-      "description": "By concentrating only on your target and holding your breath, you can now aim much more precisely. [Zoom in by holding right mouse button]",
+      "description": "By concentrating only on your target and holding your breath, you can now aim much more precisely. [Zoom in by holding right mouse button, 10% more damage with throwing knives]",
       "effects": [],
       "prerequisitesAny": []
     },
@@ -58,7 +58,7 @@
       "prerequisites": [
         "marksman-eagle-eye"
       ],
-      "description": "When fully focusing on your target, everything around you seems to slow down remarkably. [Time slows down while zooming, +25% critical hit chance]",
+      "description": "When fully focusing on your target, everything around you seems to slow down remarkably. [Time slows down while zooming, +25% critical hit chance, 25% more damage with throwing knives]",
       "effects": [
         {
           "type": "derivedStat",
@@ -80,7 +80,7 @@
       "prerequisites": [
         "marksman-eagle-eye"
       ],
-      "description": "You have learned to draw and fire in one single movement. [+60% draw speed with heavy bows, +120% with light bows]",
+      "description": "You have learned to draw and fire in one single movement. [+40% draw speed with heavy bows, +60% with light bows]",
       "effects": [],
       "prerequisitesAny": []
     },
@@ -95,7 +95,7 @@
       "prerequisites": [
         "marksman-eagle-eye"
       ],
-      "description": "Your have familiarized yourself with the mechanics of your crossbow. [+40% reload speed with heavy crossbows, +80% with light crossbows, +25% crossbow tempering]",
+      "description": "Your have familiarized yourself with the mechanics of your crossbow. [+30% reload speed with heavy crossbows, +45% with light crossbows, +25% crossbow tempering]",
       "effects": [],
       "prerequisitesAny": []
     },
@@ -110,7 +110,7 @@
       "prerequisites": [
         "marksman-eagle-eye"
       ],
-      "description": "You have discovered the art of aiming at tendons and joints. [Bows do 100% more poise damage, move forward and hold bash to perform power shot which costs 100 Stamina]",
+      "description": "You have discovered the art of aiming at tendons and joints. [Bows do 100% more poise damage, move forward and hold bash to perform power shot which costs 100 Stamina, 20% more damage with throwing knives]]",
       "effects": [],
       "prerequisitesAny": []
     },
@@ -126,7 +126,7 @@
         "marksman-penetrating-shot",
         "marksman-power-shot"
       ],
-      "description": "Any successful staggering shot will almost always stun the target momentarily. [Staggering hits will also stun the target]",
+      "description": "Any successful staggering shot will almost always stun the target momentarily. [Staggering hits will also stun the target, 30% more damage with throwing knives]",
       "effects": [],
       "prerequisitesAny": []
     },
@@ -242,7 +242,7 @@
       "prerequisites": [
         "marksman-ranged-combat-training"
       ],
-      "description": "Throwing knives penetrate the flesh, interrupting the target. [25% chance to stagger targets with throwing knives, unlocks secondary dagger abilities when using a bow]",
+      "description": "Throwing knives penetrate the flesh, interrupting the target. [Throwing knives reduce armor rating by 50 for 10 seconds and stagger targets by 25% chance, unlocks secondary dagger abilities when using a bow]",
       "effects": [],
       "prerequisitesAny": []
     },

@@ -16,6 +16,17 @@ export interface TestClient {
   close: () => Promise<void>;
 }
 
+/**
+ * The shipped data with a lower global skill cap. LoreRim 6.0 sets the cap so far above the player
+ * level that no skill can reach it, so tests of the cap need their own value.
+ */
+export function getTightSkillCapAppData(): AppData {
+  const appData = getTestAppData();
+  const { game } = appData;
+  const leveling = { ...game.mechanics.leveling, maxSkillAbovePlayerLevel: 50 };
+  return { ...appData, game: { ...game, mechanics: { ...game.mechanics, leveling } } };
+}
+
 /** Connects a real MCP client to `createServer(appData)` over an in-memory transport pair. */
 export async function connectTestClient(
   appData: AppData = getTestAppData(),

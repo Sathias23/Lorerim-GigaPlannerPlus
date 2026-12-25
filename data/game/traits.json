@@ -85,12 +85,18 @@
       "id": "autodidact",
       "name": "Autodidact",
       "description": "",
-      "bonus": "When you reach levels 25, 50, 75, or 100 in any magic school, you automatically learn every spell of that school up to your current mastery level. However, because you're self-taught, your technique is unrefined. All spells cost 30% more to cast, and professional mages look down on your unconventional training, increasing prices at all magic vendors by 35%.",
-      "effects": [],
+      "bonus": "When you take a spell mastery perk you can pick ALL the spell books available to you. However, because you're self-taught, your technique is unrefined. All spells cost 25% more to cast, and professional mages look down on your unconventional training, increasing purchase prices at all magic vendors by 35%.",
+      "effects": [
+        {
+          "type": "derivedStat",
+          "stat": "spellCost",
+          "value": 25,
+          "isPercent": true
+        }
+      ],
       "bonusDetails": [
-        "When you reach levels 25, 50, 75, or 100 in any magic school, you automatically learn every spell of that school up to your current mastery level.",
-        "All spells cost 30% more to cast.",
-        "Increasing prices at all magic vendors by 35%."
+        "When you take a spell mastery perk you can pick ALL the spell books available to you.",
+        "Increasing purchase prices at all magic vendors by 35%."
       ]
     },
     {
@@ -201,13 +207,41 @@
       ]
     },
     {
+      "id": "boethiahs-precision",
+      "name": "Boethiahs Precision",
+      "description": "You strike with brutal force, following up each blow with a finishing swing.",
+      "bonus": "Power attacks deal 50% more damage, but cost 100% more stamina.",
+      "effects": [
+        {
+          "type": "derivedStat",
+          "stat": "meleeDamage",
+          "value": 50,
+          "isPercent": true
+        }
+      ],
+      "bonusDetails": [
+        "Cost 100% more stamina."
+      ]
+    },
+    {
+      "id": "botanist",
+      "name": "Botanist",
+      "description": "Botanist: You study the flora of Tamriel with unmatched care.",
+      "bonus": "Gain +1 extra ingredient when harvesting and learn all alchemical effects upon tasting. However, your time in the wilds has dulled your caution thus damage from all living creatures and animals is increased by 100%.",
+      "effects": [],
+      "bonusDetails": [
+        "Gain +1 extra ingredient when harvesting and learn all alchemical effects upon tasting.",
+        "Your time in the wilds has dulled your caution thus damage from all living creatures and animals is increased by 100%."
+      ]
+    },
+    {
       "id": "bulwark",
       "name": "Bulwark",
       "description": "",
-      "bonus": "When standing still, you gain 200 armor rating and reflect 10% physical damage. You drain 1 additional stamina per second while sprinting and 0.25 when running.",
+      "bonus": "When walking or standing still, you gain 200 armor rating and reflect 10% physical damage. You drain 1 additional stamina per second while sprinting and 0.25 when running.",
       "effects": [],
       "bonusDetails": [
-        "When standing still, you gain 200 armor rating and reflect 10% physical damage.",
+        "When walking or standing still, you gain 200 armor rating and reflect 10% physical damage.",
         "You drain 1 additional stamina per second while sprinting and 0.25 when running."
       ]
     },
@@ -337,6 +371,33 @@
       ]
     },
     {
+      "id": "executioners-rhythm",
+      "name": "Executioners Rhythm",
+      "description": "Destruction flows through you with terrifying ease, but such power never comes without a price.",
+      "bonus": "You deal 100% more attack damage. However, you take 200% more attack damage.",
+      "effects": [
+        {
+          "type": "derivedStat",
+          "stat": "meleeDamage",
+          "value": 100,
+          "isPercent": true
+        },
+        {
+          "type": "derivedStat",
+          "stat": "rangedDamage",
+          "value": 100,
+          "isPercent": true
+        },
+        {
+          "type": "derivedStat",
+          "stat": "damageTaken",
+          "value": 200,
+          "isPercent": true
+        }
+      ],
+      "bonusDetails": []
+    },
+    {
       "id": "fast-shot",
       "name": "Fast Shot",
       "description": "You'd rather shoot fast than shoot hard.",
@@ -368,6 +429,24 @@
         }
       ],
       "bonusDetails": []
+    },
+    {
+      "id": "fasting",
+      "name": "Fasting",
+      "description": "Through rigorous fasting, you've forsaken the comforts of food in pursuit of spiritual clarity and physical lightness. Your body moves freely and your mind sharpens.",
+      "bonus": "You gain +20% jump height and regenerate 0.5 stamina per second. However food offers few benefits and you have 50 less carry weight.",
+      "effects": [
+        {
+          "type": "derivedStat",
+          "stat": "carryWeight",
+          "value": -50,
+          "isPercent": false
+        }
+      ],
+      "bonusDetails": [
+        "You gain +20% jump height and regenerate 0.5 stamina per second.",
+        "Food offers few benefits and you have 50 less carry weight."
+      ]
     },
     {
       "id": "fatal-attraction",
@@ -528,9 +607,32 @@
       ]
     },
     {
+      "id": "hawkeye",
+      "name": "Hawkeye",
+      "description": "",
+      "bonus": "You are a master with the bow, loosing arrows with unerring precision even amidst chaos. Your shots strike harder, dealing 30% more damage with bows and crossbows. However, subtlety is not your strength causing damage when sneaking to be reduced by 30%.",
+      "effects": [
+        {
+          "type": "derivedStat",
+          "stat": "bowDamage",
+          "value": 30,
+          "isPercent": true
+        },
+        {
+          "type": "derivedStat",
+          "stat": "crossbowDamage",
+          "value": 30,
+          "isPercent": true
+        }
+      ],
+      "bonusDetails": [
+        "Subtlety is not your strength causing damage when sneaking to be reduced by 30%."
+      ]
+    },
+    {
       "id": "heir-to-the-relic",
       "name": "Heir to the Relic",
-      "description": "You begin your journey with a treasured artifact passed down through your bloodline. But such gifts are never free; the legacy carries a hidden debt. Until it is repaid, you are bound to the land, unable to fast travel.",
+      "description": "You begin your journey with a treasured artifact passed down through your bloodline. But such gifts are never free; you start with no other items.",
       "bonus": "",
       "effects": [],
       "bonusDetails": []
@@ -619,6 +721,17 @@
       ]
     },
     {
+      "id": "lone-wolf",
+      "name": "Lone Wolf",
+      "description": "Solitude is strength, to depend on the presence of the crowd is weakness.",
+      "bonus": "Deal 15% more damage when alone, but deal 15% less damage with allies, including summons.",
+      "effects": [],
+      "bonusDetails": [
+        "Deal 15% more damage when alone.",
+        "Deal 15% less damage with allies."
+      ]
+    },
+    {
       "id": "lurker",
       "name": "Lurker",
       "description": "",
@@ -661,6 +774,41 @@
       "bonusDetails": []
     },
     {
+      "id": "merchant",
+      "name": "Merchant",
+      "description": "",
+      "bonus": "A life of commerce has sharpened your tongue and filled your coinpurse, but left little room for martial discipline. Buying and selling prices are 30% more favorable. Additionally, gain 100 gold per day. However, your weapon damage and spell effectiveness are reduced by 10%.",
+      "effects": [
+        {
+          "type": "derivedStat",
+          "stat": "priceModifier",
+          "value": 30,
+          "isPercent": true
+        },
+        {
+          "type": "derivedStat",
+          "stat": "meleeDamage",
+          "value": -10,
+          "isPercent": true
+        },
+        {
+          "type": "derivedStat",
+          "stat": "rangedDamage",
+          "value": -10,
+          "isPercent": true
+        },
+        {
+          "type": "derivedStat",
+          "stat": "spellDamage",
+          "value": -10,
+          "isPercent": true
+        }
+      ],
+      "bonusDetails": [
+        "Gain 100 gold per day."
+      ]
+    },
+    {
       "id": "monk",
       "name": "Monk",
       "description": "",
@@ -669,6 +817,57 @@
       "bonusDetails": [
         "Power attacks with quarterstaves will force the enemy to drop their weapon to the ground.",
         "This only applies if you're not wearing any armor (light or heavy)."
+      ]
+    },
+    {
+      "id": "moon-worshipper",
+      "name": "Moon Worshipper",
+      "description": "Beneath the gaze of Masser and Secunda, your arcane strength flourishes.",
+      "bonus": "Spells gain 20% potency at night. However, dawn brings decline, weakening your spells by 20% under the sun's glare.",
+      "effects": [],
+      "bonusDetails": [
+        "Spells gain 20% potency at night.",
+        "Weakening your spells by 20% under the sun's glare."
+      ]
+    },
+    {
+      "id": "necromancer",
+      "name": "Necromancer",
+      "description": "You have bartered with death, trading vitality for dominion over the unseen. Necrotic powers answers your sacrifice.",
+      "bonus": "For every 200 base Magicka, you may command one additional summoned minion up to 600 base magicka. You also gain +5 Magicka on every level up. However, your starting health and stamina begin -50 lower and restoration spells are nearly unusable.",
+      "effects": [
+        {
+          "type": "attribute",
+          "stat": "health",
+          "value": -50
+        },
+        {
+          "type": "attribute",
+          "stat": "stamina",
+          "value": -50
+        }
+      ],
+      "bonusDetails": [
+        "For every 200 base Magicka, you may command one additional summoned minion up to 600 base magicka.",
+        "You also gain +5 Magicka on every level up.",
+        "Your starting health and stamina begin -50 lower and restoration spells are nearly unusable."
+      ]
+    },
+    {
+      "id": "nocturnals-whisper",
+      "name": "Nocturnals Whisper",
+      "description": "Nocturnal watches from the shadows as your fingers work in silence.",
+      "bonus": "Start with +4 lockpicking expertise, but every lock resists with unnatural cunning, becoming 80% harder to open.",
+      "effects": [
+        {
+          "type": "derivedStat",
+          "stat": "lockpicking",
+          "value": 4,
+          "isPercent": false
+        }
+      ],
+      "bonusDetails": [
+        "Becoming 80% harder to open."
       ]
     },
     {
@@ -738,7 +937,7 @@
       "id": "quester",
       "name": "Quester",
       "description": "",
-      "bonus": "Start with 50 less Health, Magicka and Stamina. Gain 2 of each per 1 quest completed, up to a maximum of +200 at 300 quests completed.",
+      "bonus": "Start with 50 less Health, Magicka and Stamina. Gain 2 of each per 1 quest completed, up to a maximum of +200 at 100 quests completed.",
       "effects": [
         {
           "type": "attribute",
@@ -758,7 +957,7 @@
       ],
       "bonusDetails": [
         "Gain 2 of each per 1 quest completed.",
-        "Up to a maximum of +200 at 300 quests completed."
+        "Up to a maximum of +200 at 100 quests completed."
       ]
     },
     {
@@ -785,8 +984,7 @@
         }
       ],
       "bonusDetails": [
-        "For every 5 book or notes read.",
-        "For up to 300 Magicka at 1500 read."
+        "For every 5 book or notes read, gain 1 point of Magicka, for up to 300 Magicka at 1500 read."
       ]
     },
     {
@@ -819,17 +1017,17 @@
       "id": "silent-dovah",
       "name": "Silent Dovah",
       "description": "You choose not to speak the Thu'um, instead hoarding the souls of slain dragons to fuel your own power.",
-      "bonus": "For every 1 unspent dragon souls, you gain +5 Health, Magicka, and Stamina. However, this draconic strength rejects the curse of beast or blood: werewolves and vampires cannot harness its power. Your persuasion and intimidation attempts almost never succeed.",
+      "bonus": "For every 1 unspent dragon souls, you gain +5 Health, Magicka, and Stamina. However, your silence hinders your speech greatly. Your persuasion and intimidation attempts almost never succeed and prices are 200% worse.",
       "effects": [
         {
-          "type": "attribute",
-          "stat": "health",
-          "value": 5
+          "type": "derivedStat",
+          "stat": "priceModifier",
+          "value": -200,
+          "isPercent": true
         }
       ],
       "bonusDetails": [
-        "For every 1 unspent dragon souls.",
-        "This draconic strength rejects the curse of beast or blood: werewolves and vampires cannot harness its power."
+        "For every 1 unspent dragon souls, you gain +5 Health, Magicka, and Stamina."
       ]
     },
     {
@@ -867,6 +1065,12 @@
       "effects": [
         {
           "type": "derivedStat",
+          "stat": "armorRating",
+          "value": -20,
+          "isPercent": false
+        },
+        {
+          "type": "derivedStat",
           "stat": "meleeDamage",
           "value": -20,
           "isPercent": true
@@ -876,12 +1080,6 @@
           "stat": "rangedDamage",
           "value": -20,
           "isPercent": true
-        },
-        {
-          "type": "derivedStat",
-          "stat": "armorRating",
-          "value": -20,
-          "isPercent": false
         }
       ],
       "bonusDetails": [
@@ -907,15 +1105,39 @@
       ]
     },
     {
+      "id": "survivor-of-helgen",
+      "name": "Survivor Of Helgen",
+      "description": "You emerged from Helgen wreathed in flame, marked by fire that was never meant to spare you. Some would call it divine purpose, others a cruel jest.",
+      "bonus": "You gain 20% fire and 10% frost resistance. However, the shadow of the World-Eater still clings to you; you deal 20% less damage to dragons and take 20% more from their wrath. When the sky is torn and time itself broken, even this scar may begin to fade.",
+      "effects": [
+        {
+          "type": "derivedStat",
+          "stat": "fireResist",
+          "value": 20,
+          "isPercent": true
+        },
+        {
+          "type": "derivedStat",
+          "stat": "frostResist",
+          "value": 10,
+          "isPercent": true
+        }
+      ],
+      "bonusDetails": [
+        "The shadow of the World-Eater still clings to you; you deal 20% less damage to dragons and take 20% more from their wrath.",
+        "When the sky is torn and time itself broken, even this scar may begin to fade."
+      ]
+    },
+    {
       "id": "swimmer",
       "name": "Swimmer",
       "description": "You prefer life on the water.",
-      "bonus": "You swim 10% faster, can breath underwater and regenerate health, stamina and magicka by a flat 1 per second when wet. On land when dry, you suffer 50% less health, stamina and magicka regeneration.",
+      "bonus": "You swim 30% faster, can breath underwater and regenerate health, stamina and magicka by a flat 1 per second when wet. On land when dry, you suffer 25% less health, stamina and magicka regeneration.",
       "effects": [
         {
           "type": "derivedStat",
           "stat": "swimmingSpeed",
-          "value": 10,
+          "value": 30,
           "isPercent": true
         },
         {
@@ -926,7 +1148,7 @@
       "bonusDetails": [
         "Can breath underwater and regenerate health, stamina and magicka by a flat 1 per second when wet.",
         "On land when dry.",
-        "You suffer 50% less health, stamina and magicka regeneration."
+        "You suffer 25% less health, stamina and magicka regeneration."
       ]
     },
     {
@@ -957,6 +1179,35 @@
       "bonusDetails": []
     },
     {
+      "id": "thornmail",
+      "name": "Thornmail",
+      "description": "Your body becomes armor and weapon: each strike you endure cuts into your foes, but the weave that empowers you leaves you vulnerable.",
+      "bonus": "Gain +100 Hp and +5 Hp per level up, reflect 50% of physical damage taken, but suffer 50% magical weakness and take 50% more physical damage.",
+      "effects": [
+        {
+          "type": "attribute",
+          "stat": "health",
+          "value": 100
+        },
+        {
+          "type": "derivedStat",
+          "stat": "magicResist",
+          "value": -50,
+          "isPercent": true
+        },
+        {
+          "type": "derivedStat",
+          "stat": "damageTaken",
+          "value": 50,
+          "isPercent": true
+        }
+      ],
+      "bonusDetails": [
+        "Gain +100 Hp and +5 Hp per level up.",
+        "Reflect 50% of physical damage taken."
+      ]
+    },
+    {
       "id": "touch-of-the-arcane",
       "name": "Touch of the Arcane",
       "description": "",
@@ -981,6 +1232,26 @@
       "effects": [],
       "bonusDetails": [
         "Spells are 15% stronger and unarmed attacks do +30 more damage when not wearing gloves/gauntlets. They suffer the opposite effect when wearing gloves/gauntlets."
+      ]
+    },
+    {
+      "id": "undying-rage",
+      "name": "Undying Rage",
+      "description": "",
+      "bonus": "When grievously wounded, your resolve hardens and you become more difficult to harm, but your strength wanes with your lifeblood. As your health diminishes, you suffer and inflict less attack damage. Deal 7.5% less attack damage but take 10% less attack damage for every 10% of health lost, capping at 67.5% less dealt and 90% less taken at 10% health. Spells are 25% weaker.",
+      "effects": [
+        {
+          "type": "derivedStat",
+          "stat": "spellDamage",
+          "value": -25,
+          "isPercent": true
+        }
+      ],
+      "bonusDetails": [
+        "When grievously wounded, your resolve hardens and you become more difficult to harm.",
+        "Your strength wanes with your lifeblood.",
+        "Deal 7.5% less attack damage but take 10% less attack damage for every 10% of health lost.",
+        "Capping at 67.5% less dealt and 90% less taken at 10% health."
       ]
     },
     {
@@ -1026,6 +1297,17 @@
       "bonusDetails": [
         "As such your hostile shouts are 30% less effective.",
         "Using non-hostile shouts has a 20% chance reset the shout cooldown."
+      ]
+    },
+    {
+      "id": "wayfarer",
+      "name": "Wayfarer",
+      "description": "",
+      "bonus": "Pilgrimage of the 7,000 steps has tempered your body and will. Your knowledge and pace to traverse Skyrim is unmatched, granting 25% increased movement speed amd 50 carry weight out of combat. However, in shunning the easy path, you cannot fast travel.",
+      "effects": [],
+      "bonusDetails": [
+        "Granting 25% increased movement speed amd 50 carry weight out of combat.",
+        "You cannot fast travel."
       ]
     },
     {

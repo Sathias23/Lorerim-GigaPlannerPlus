@@ -1,9 +1,9 @@
 {
-  "version": "5.0.4.2",
+  "version": "6.0.0",
   "name": "LoreRim",
   "limits": {
     "majorSkills": 3,
-    "minorSkills": 6,
+    "minorSkills": 3,
     "traits": 2,
     "initialAttributePoints": 0
   },

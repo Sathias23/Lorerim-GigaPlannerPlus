@@ -72,7 +72,7 @@ use.
 | Rule | Source, and where to read it |
 |---|---|
 | Skill points | `skillPointsPerLevel` for each player level above `baseLevel`, none at the base level; effects can add more. Read `budgets.skillPoints`. |
-| Cost per skill level | `skillLevelCosts`: tiered by the level being bought, dearer each tier. Read `skillCaps.<skill>.nextLevelCost`. |
+| Cost per skill level | `skillLevelCosts`: tiered by the level being bought, dearer at higher levels. Read `skillCaps.<skill>.nextLevelCost`. |
 | Free levels | Levels up to the skill's floor cost nothing (`skillPointFreeThroughFloor`). The floor is the race's starting level plus the major or minor skill bonus (`skillFloorSources`); an untagged skill has only the race value. Read `skillCaps.<skill>.floor`. |
 | Growth cap | Each player level above `baseLevel` lets a skill grow `skillLevelIncreasesPerPlayerLevel` levels above its floor (`playerLevelSkillBaseline`). Read `skillCaps.<skill>.growthCap`. |
 | Global cap | `maxSkillAbovePlayerLevel` above the player level, never above `maxSkillLevel`. Read `budgets.skillLevels.maxAllowed`. |

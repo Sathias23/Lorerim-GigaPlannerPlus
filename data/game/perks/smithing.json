@@ -229,7 +229,7 @@
       "prerequisites": [
         "smithing-advanced-blacksmithing"
       ],
-      "description": "You may choose an item type: One-Handed, Two-Handed, Light Armor, Heavy Armor or Archery. Items of the chosen type can be improved 10% better at a grindstone or workbench.",
+      "description": "You may choose an item type: One-Handed, Two-Handed, Light Armor, Heavy Armor or Archery. Items of the chosen type can be improved 20% better at a grindstone or workbench.",
       "effects": [],
       "prerequisitesAny": [],
       "costsPerkPoint": true

@@ -166,7 +166,7 @@
       "prerequisites": [
         "evasion-agility"
       ],
-      "description": "Your light armor has become second nature while casting spells and now makes them more potent. [10% stronger and longer lasting spells when cast while wearing 3 or more pieces of light armor]",
+      "description": "Your light armor has become second nature while casting spells and now makes them more potent. [10% stronger and longer lasting spells, staves, and scrolls when wearing 3 or more pieces of light armor]",
       "effects": [],
       "prerequisitesAny": []
     },
@@ -203,7 +203,7 @@
       "prerequisites": [
         "evasion-agility"
       ],
-      "description": "Your mastery of being unarmored grants you the ability to strike harder and better cast spells. [Deal 10% more physical damage and cast 10% stronger or longer lasting spells when wearing no armor]",
+      "description": "Your mastery of being unarmored grants you the ability to strike harder and better cast spells. [Deal 10% more physical damage and cast 10% stronger and longer lasting spells, staves, and scrolls when wearing no armor]",
       "effects": [],
       "prerequisitesAny": []
     },

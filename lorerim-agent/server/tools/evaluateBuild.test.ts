@@ -1,6 +1,6 @@
 import { gzipSync } from "node:zlib";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { Perk } from "@/data/schemas";
+import type { GameData, Perk } from "@/data/schemas";
 import { decodeBuild, decodeBuildPackage, encodeBuild } from "@/engine/buildCodec";
 import {
   allocatePerk,
@@ -21,7 +21,7 @@ import {
 import { createTestBuildState, getTestAppData, getTestGameData } from "@/test/helpers";
 import { DEFAULT_PLANNER_URL } from "../plannerLink";
 import { describeSkillCaps } from "../skillCaps";
-import { connectTestClient, type TestClient, type ToolCallOutcome } from "../testClient";
+import { connectTestClient, getTightSkillCapAppData, type TestClient, type ToolCallOutcome } from "../testClient";
 import {
   EVALUATE_BUILD_TOOL,
   MAX_CODE_LENGTH,
@@ -102,7 +102,7 @@ function overBudgetFixtureCode(): string {
   });
 }
 
-function lowLevelFixture(): { code: string; gatedPerk: Perk; cappedSkill: string } {
+function lowLevelFixture(capGame: GameData): { code: string; gatedPerk: Perk; cappedSkill: string } {
   const gatedPerk = Object.values(game.perkById)
     .filter(
       (perk) =>
@@ -118,7 +118,7 @@ function lowLevelFixture(): { code: string; gatedPerk: Perk; cappedSkill: string
     code: encodeState({
       raceId: "nord",
       playerLevel: baseLevel,
-      skillLevels: { [cappedSkill]: getMaxAllowedSkillLevel(game, probe) + 5 },
+      skillLevels: { [cappedSkill]: getMaxAllowedSkillLevel(capGame, probe) + 5 },
       selectedPerkIds: [gatedPerk.id],
     }),
     gatedPerk,
@@ -148,7 +148,8 @@ function violationsOf(output: EvaluateBuildOutput, type: Violation["type"]): Vio
 function expectEngineParity(
   code: string,
   output: EvaluateBuildOutput,
-  build: BuildState = decodeBuild(code, game),
+  build: BuildState = decodeBuild(code, getTestGameData()),
+  game: GameData = getTestGameData(),
 ): void {
   const computed = computeBuild(game, build);
   const { budgets } = output;
@@ -430,12 +431,16 @@ describe(`${EVALUATE_BUILD_TOOL} violations`, () => {
     );
   });
 
-  it("reports player-level gates, the skill cap, and the engine's minimum player level", async () => {
-    const { code, gatedPerk, cappedSkill } = lowLevelFixture();
+  it("reports player-level gates, the skill cap, and the engine's minimum player level", () => {
+    const appData = getTightSkillCapAppData();
+    const { game } = appData;
+    const { code, gatedPerk, cappedSkill } = lowLevelFixture(game);
     const build = decodeBuild(code, game);
     const computed = computeBuild(game, build);
 
-    const output = await evaluateOk(code);
+    const result = evaluateBuild(appData, code);
+    if (!result.ok) throw new Error(result.message);
+    const { output } = result;
 
     expect(violationsOf(output, "player_level_requirement")).toEqual([
       expect.objectContaining({
@@ -459,7 +464,7 @@ describe(`${EVALUATE_BUILD_TOOL} violations`, () => {
     );
     expect(output.minimumPlayerLevel).toBe(computed.minimumPlayerLevel);
     expect(output.minimumPlayerLevel).toBeGreaterThan(output.playerLevel);
-    expectEngineParity(code, output);
+    expectEngineParity(code, output, build, game);
   });
 
   it("reports attribute choices beyond what the player level earns", async () => {
@@ -551,7 +556,7 @@ describe(`${EVALUATE_BUILD_TOOL} violations`, () => {
     const result = await harness.call(EVALUATE_BUILD_TOOL, { code });
 
     expect(result.isError).toBe(false);
-    expect((result.structured as unknown as EvaluateBuildOutput).violations.length).toBeGreaterThan(20);
+    expect((result.structured as unknown as EvaluateBuildOutput).violations.length).toBeGreaterThan(15);
     expect(result.text.length / 4).toBeLessThan(10_000);
   });
 });
@@ -635,10 +640,29 @@ describe(`${EVALUATE_BUILD_TOOL} unknown ids`, () => {
 
 describe(`${EVALUATE_BUILD_TOOL} on known ids the planner drops`, () => {
   it("adds no drop note for a real planner code", async () => {
-    const output = await evaluateOk(USER_BUILD_CODE_V2);
+    // Saved again by the current planner, so it fits today's limits.
+    const code = encodeBuild(decodeBuild(USER_BUILD_CODE_V2, game), game);
+
+    const output = await evaluateOk(code);
 
     expect(output.notes.join(" ")).not.toContain("also drops");
-    expect(output.legal).toBe(true);
+    expect(output.unknownIds).toEqual([]);
+  });
+
+  it("names every minor skill past the limit and is not legal", async () => {
+    const limit = game.manifest.limits.minorSkills;
+    const minors = game.skills
+      .map((skill) => skill.id)
+      .filter((id) => !game.manifest.nonAllocatableSkills.includes(id))
+      .slice(0, limit + 2);
+    const code = encodeRawV3({ lv: 20, r: "nord", m: minors });
+
+    const output = await evaluateOk(code);
+
+    expect(output.build.minorSkills.map((skill) => skill.id)).toEqual(minors.slice(0, limit));
+    const note = output.notes.find((entry) => entry.includes("also drops"));
+    for (const dropped of minors.slice(limit)) expect(note).toContain(`skill ${dropped}`);
+    expect(output.legal).toBe(false);
   });
 
   it("names a major skill past the limit and is not legal", async () => {

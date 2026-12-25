@@ -361,7 +361,7 @@
         "finesse-thief",
         "finesse-poisoner"
       ],
-      "description": "A cursed septim appears in your inventory. When someone else is in possession of the coin, your attacks deal 25% more damage and critical damage to them.",
+      "description": "A cursed septim appears in your inventory. When someone else is in possession of the coin, your attacks deal 25% more damage and critical damage to them (50% more damage with throwing knives).",
       "effects": [],
       "prerequisitesAny": []
     },

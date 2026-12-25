@@ -66,7 +66,7 @@
       "name": "Lady",
       "group": "The Lady is one of the Warrior's Charges and her Season is Heartfire.",
       "description": "Those born under the sign of the Lady are thought to be kind and tolerant.",
-      "bonus": "Health and Magicka increase by 40 and regenerate 80% faster, you can run or swim without exertion.",
+      "bonus": "Health, Stamina and Magicka increase by 40 and regenerate 80% faster, you can run or swim without exertion.",
       "effects": [
         {
           "type": "attribute",
@@ -79,6 +79,11 @@
           "value": 40
         },
         {
+          "type": "attribute",
+          "stat": "stamina",
+          "value": 40
+        },
+        {
           "type": "derivedStat",
           "stat": "healthRegen",
           "value": 80,
@@ -87,6 +92,12 @@
         {
           "type": "derivedStat",
           "stat": "magickaRegen",
+          "value": 80,
+          "isPercent": true
+        },
+        {
+          "type": "derivedStat",
+          "stat": "staminaRegen",
           "value": 80,
           "isPercent": true
         },
