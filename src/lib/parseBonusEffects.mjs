@@ -133,7 +133,7 @@ function splitCommaClauses(clause) {
     .trim()
     .replace(/\.$/, "");
   if (!trimmed) return [];
-  if (/^\s*(?:when|if|while)\b/i.test(trimmed)) {
+  if (/^\s*(?:when|if|while|for every)\b/i.test(trimmed)) {
     return [trimmed];
   }
 
@@ -160,10 +160,10 @@ function splitCommaClauses(clause) {
 }
 
 const CONDITIONAL_MARKERS =
-  /\b(?:when|if|while|unless|without wearing|not wearing|without proficiency|below|above|less than|more than|per level|per \d+|each piece|for each|for every|up to|stackable|otherwise|the opposite|outdoors|in combat|crouched|standing up|friendly toward|cannot read skill books|cannot |can only|only benefit|only restore|those born under|sunny|snowy|rainy|weather|at less than|at more than|against four|against three|wearing an|while wearing|under the effects|when not under|when hit|when below|when above|in sunny|in the rain|in snowy|lose potency|enhanced during|excel in|weaken under|made of iron|made of|other beings|undead|daedra|werewolves|playable races|summon|thrall|resurrect|hostile shouts|non-hostile|every 5 levels|perk point|birthsigns? bonuses|divine amulet|gloves|gauntlets|armor slot|empty armor|raw and wriggling|eating fish|eating skeever|craft skooma|blessings|standing stones|soul gems|use scrolls and staves|dwemer armor|dwemer weapons|fishing rods|mudcrab|slaughterfish|spriggans|druidic|lifebloom|axes and|fire and|naturally regenerate|moonshadow|serpent's curse|don't affect you|do not adversely|fighting alone|not wearing|is active|are active|out of combat|pickpocketing)\b/i;
+  /\b(?:when|if|while|unless|without wearing|not wearing|without proficiency|below|above|less than|more than|per level|per \d+|each piece|for each|for every|up to|stackable|otherwise|the opposite|outdoors|in combat|crouched|standing up|friendly toward|cannot read skill books|cannot |can only|only benefit|only restore|those born under|sunny|snowy|rainy|weather|at less than|at more than|against four|against three|wearing an|while wearing|under the effects|when not under|when hit|when below|when above|in sunny|in the rain|in snowy|lose potency|enhanced during|excel in|weaken under|made of iron|made of|other beings|undead|daedra|werewolves|playable races|summon|thrall|resurrect|hostile shouts|non-hostile|every 5 levels|perk point|birthsigns? bonuses|divine amulet|gloves|gauntlets|armor slot|empty armor|raw and wriggling|eating fish|eating skeever|craft skooma|blessings|standing stones|soul gems|use scrolls and staves|dwemer armor|dwemer weapons|fishing rods|mudcrab|slaughterfish|spriggans|druidic|lifebloom|axes and|fire and(?!\s+\d)|naturally regenerate|moonshadow|serpent's curse|don't affect you|do not adversely|fighting alone|not wearing|is active|are active|out of combat|pickpocketing|nearly unusable|few benefits)\b/i;
 
 const MECHANICAL_MARKERS =
-  /\d+%|\+\d+|-\d+|\d+(?:\.\d+)?x|\d+(?:\.\d+)?\s*(?:\/s|per\s+second)|\*\s*your\s+level|\bper\s+level\b|\bhalf\s+damage\b|\bdouble\s+damage\b|\bno\s+(?:health|magicka|stamina)\b|\bcannot\b|\bcan only\b|\bperk point\b|\bskill point\b|\bpower\b|\bspell\b|\bshout\b/i;
+  /\d+%|\+\d+|-\d+|\d+(?:\.\d+)?x|\d+(?:\.\d+)?\s*(?:\/s|per\s+second)|\*\s*your\s+level|\bper\s+level\b|\bhalf\s+damage\b|\bdouble\s+damage\b|\bno\s+(?:health|magicka|stamina)\b|\bcannot\b|\bcan only\b|\bperk point\b|\bskill point\b|\bpower\b|\bspell\b|\bshout\b|\bgold per day\b/i;
 
 /**
  * @param {string} clause
@@ -256,7 +256,7 @@ function hasConditionalTail(text, match) {
  */
 function parseUnconditionalEffectsFromConditionalText(rawText) {
   const text = rawText.replace(/\s+/g, " ").trim();
-  if (/^\s*(?:when|if|while|for each)\b/i.test(text)) return [];
+  if (/^\s*(?:when|if|while|for each|for every)\b/i.test(text)) return [];
 
   /** @type {Effect[]} */
   const effects = [];
@@ -315,6 +315,19 @@ function parseUnconditionalEffectsFromConditionalText(rawText) {
 
   for (const match of text.matchAll(/your\s+disease\s+resistance\s+is\s+reduced\s+by\s+(\d+)%/gi)) {
     effects.push(derived("diseaseResist", -Number(match[1])));
+  }
+
+  for (const match of text.matchAll(/starting\s+health\s+and\s+stamina\s+begin\s+-(\d+)\s+lower/gi)) {
+    effects.push(attribute("health", -Number(match[1])));
+    effects.push(attribute("stamina", -Number(match[1])));
+  }
+
+  for (const match of text.matchAll(/you\s+have\s+(\d+)\s+less\s+carry\s*weight/gi)) {
+    effects.push(derived("carryWeight", -Number(match[1]), false));
+  }
+
+  for (const match of text.matchAll(/gain\s+\+(\d+)\s+hp\s+and\s+\+\d+\s+hp\s+per\s+level/gi)) {
+    effects.push(attribute("health", Number(match[1])));
   }
 
   for (const match of text.matchAll(/you\s+cannot\s+naturally\s+regenerate\s+magicka/gi)) {
@@ -1089,6 +1102,57 @@ function parseRulesOnText(rawText, fullText = rawText) {
       pattern: /power\s+attacks?\s+deal\s+(\d+)%\s+more\s+damage/gi,
       apply(match) {
         effects.push(derived("meleeDamage", Number(match[1])));
+      },
+    },
+    {
+      pattern: /you\s+deal\s+(\d+)%\s+more\s+attack\s+damage/gi,
+      apply(match) {
+        if (hasConditionalTail(text, match)) return;
+        effects.push(derived("meleeDamage", Number(match[1])));
+        effects.push(derived("rangedDamage", Number(match[1])));
+      },
+    },
+    {
+      pattern: /you\s+take\s+(\d+)%\s+more\s+attack\s+damage/gi,
+      apply(match) {
+        if (hasConditionalTail(text, match)) return;
+        effects.push(derived("damageTaken", Number(match[1])));
+      },
+    },
+    {
+      pattern: /dealing\s+(\d+)%\s+more\s+damage\s+with\s+bows\s+and\s+crossbows/gi,
+      apply(match) {
+        effects.push(derived("bowDamage", Number(match[1])));
+        effects.push(derived("crossbowDamage", Number(match[1])));
+      },
+    },
+    {
+      pattern: /weapon\s+damage\s+and\s+spell\s+effectiveness\s+are\s+reduced\s+by\s+(\d+)%/gi,
+      apply(match) {
+        const value = -Number(match[1]);
+        effects.push(derived("meleeDamage", value));
+        effects.push(derived("rangedDamage", value));
+        effects.push(derived("spellDamage", value));
+      },
+    },
+    {
+      pattern: /all\s+spells\s+cost\s+(\d+)%\s+more\s+to\s+cast/gi,
+      apply(match) {
+        effects.push(derived("spellCost", Number(match[1])));
+      },
+    },
+    {
+      pattern:
+        /gain\s+(\d+)%\s+(fire|frost|shock)\s+and\s+(\d+)%\s+(fire|frost|shock)\s+resistance/gi,
+      apply(match) {
+        effects.push(derived(`${match[2].toLowerCase()}Resist`, Number(match[1])));
+        effects.push(derived(`${match[4].toLowerCase()}Resist`, Number(match[3])));
+      },
+    },
+    {
+      pattern: /suffer\s+(\d+)%\s+magical\s+weakness/gi,
+      apply(match) {
+        effects.push(derived("magicResist", -Number(match[1])));
       },
     },
     {
