@@ -63,7 +63,7 @@
         {
           "type": "derivedStat",
           "stat": "criticalHitChance",
-          "value": 50,
+          "value": 25,
           "isPercent": true
         }
       ],
@@ -258,20 +258,7 @@
         "marksman-eagle-eye"
       ],
       "description": "You can throw knives more precisely. [50% more damage with throwing knives]",
-      "effects": [
-        {
-          "type": "derivedStat",
-          "stat": "meleeDamage",
-          "value": 50,
-          "isPercent": true
-        },
-        {
-          "type": "derivedStat",
-          "stat": "rangedDamage",
-          "value": 50,
-          "isPercent": true
-        }
-      ],
+      "effects": [],
       "prerequisitesAny": []
     },
     {

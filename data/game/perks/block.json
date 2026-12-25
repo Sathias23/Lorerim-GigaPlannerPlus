@@ -392,7 +392,7 @@
         {
           "type": "derivedStat",
           "stat": "criticalHitChance",
-          "value": 40,
+          "value": 20,
           "isPercent": true
         }
       ],
@@ -414,7 +414,7 @@
         {
           "type": "derivedStat",
           "stat": "criticalHitChance",
-          "value": 30,
+          "value": 15,
           "isPercent": true
         }
       ],
