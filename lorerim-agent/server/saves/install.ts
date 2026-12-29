@@ -15,7 +15,7 @@ export const INSTALL_ENV = "LORERIM_INSTALL";
 const SAVE_EXTENSION = ".ess";
 /** Enough for any header: its longest parts are four short texts. */
 const HEADER_READ_BYTES = 4096;
-/** `Save10_355A8EEB_0_…`: the game puts an id of the playthrough second. */
+/** `Save10_1A2B3C4D_0_…`: the game puts an id of the playthrough second. */
 const SAVE_NAME_PATTERN = /^[^_]+_([0-9A-F]{8})_/i;
 
 export interface SaveListing {
