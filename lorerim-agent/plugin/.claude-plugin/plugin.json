@@ -1,7 +1,7 @@
 {
   "name": "lorerim",
   "version": "0.1.0",
-  "description": "Plan legal LoreRim (Skyrim modpack) character builds from a plain request: an MCP server that searches perks and evaluates and edits builds with the GigaPlanner engine, plus the lorerim-build skill that turns the request into a share code and planner link.",
+  "description": "Plan legal LoreRim (Skyrim modpack) character builds from a plain request: an MCP server that searches perks and evaluates and edits builds with the GigaPlanner engine, and reads your own save games, plus the lorerim-build skill that turns a request into a share code and planner link and the lorerim-save skill that checks your current character.",
   "author": {
     "name": "Sathias"
   },

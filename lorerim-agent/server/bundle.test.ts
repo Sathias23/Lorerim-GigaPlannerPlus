@@ -18,6 +18,8 @@ const EXPECTED_TOOL_NAMES = [
   "lorerim_apply_changes",
   "lorerim_evaluate_build",
   "lorerim_get_entity",
+  "lorerim_list_saves",
+  "lorerim_read_save",
   "lorerim_search_perks",
   "lorerim_search_quests",
 ];

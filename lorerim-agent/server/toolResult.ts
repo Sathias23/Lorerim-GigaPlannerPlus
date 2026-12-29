@@ -1,6 +1,6 @@
 import type { CallToolResult, ToolAnnotations } from "@modelcontextprotocol/server";
 
-/** The catalog and evaluation tools only read static game data and their input. */
+/** Every tool only reads: game data, its input, and for the save tools the user's LoreRim folder. */
 export const READ_ONLY_TOOL_ANNOTATIONS: ToolAnnotations = {
   readOnlyHint: true,
   idempotentHint: true,

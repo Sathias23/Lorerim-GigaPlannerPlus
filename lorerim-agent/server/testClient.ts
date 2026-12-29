@@ -30,10 +30,10 @@ export function getTightSkillCapAppData(): AppData {
 /** Connects a real MCP client to `createServer(appData)` over an in-memory transport pair. */
 export async function connectTestClient(
   appData: AppData = getTestAppData(),
-  config: ServerConfig = DEFAULT_SERVER_CONFIG,
+  config: Partial<ServerConfig> = {},
 ): Promise<TestClient> {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
-  const server = createServer(appData, config);
+  const server = createServer(appData, { ...DEFAULT_SERVER_CONFIG, ...config });
   await server.connect(serverTransport);
   const client = new Client({ name: "lorerim-agent-test", version: "0.0.0" });
   await client.connect(clientTransport);
