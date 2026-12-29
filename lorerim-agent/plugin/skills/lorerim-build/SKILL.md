@@ -53,6 +53,10 @@ value of its `build=` parameter as the code, not the whole URL. If `lorerim_eval
 returns `isError` for their code, relay the error in a sentence and ask them for the code
 again; do not guess at a build.
 
+When the user wants to plan on from the character they are playing now, call
+`lorerim_read_save` and start from its `planner.code`; the lorerim-save skill covers reading
+and judging a save.
+
 ## 2. Discover
 
 Look up only what the build needs, and keep the ids you get back:

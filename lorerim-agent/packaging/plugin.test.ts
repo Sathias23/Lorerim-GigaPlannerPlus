@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/client";
 import { StdioClientTransport } from "@modelcontextprotocol/client/stdio";
@@ -12,6 +12,7 @@ import { version as packageVersion } from "../package.json";
 import { SERVER_NAME } from "../server/createServer";
 import { connectTestClient } from "../server/testClient";
 import { PLANNER_URL_ENV } from "../server/plannerLink";
+import { INSTALL_ENV } from "../server/saves/install";
 import {
   MARKETPLACE_FILE,
   MARKETPLACE_NAME,
@@ -25,7 +26,8 @@ import {
 const agentRoot = fileURLToPath(new URL("..", import.meta.url));
 const PLUGIN_NAME = "lorerim";
 const PLUGIN_ROOT_VAR = "${CLAUDE_PLUGIN_ROOT}";
-const SKILL_DIR = join(PLUGIN_SOURCE_DIR, "skills", "lorerim-build");
+const SKILL_NAMES = ["lorerim-build", "lorerim-save"];
+const skillDir = (name: string) => join(PLUGIN_SOURCE_DIR, "skills", name);
 /** Claude Code's name for a tool of this plugin's server. */
 const FULL_TOOL_PREFIX = `mcp__plugin_${PLUGIN_NAME}_${SERVER_NAME}__`;
 
@@ -61,9 +63,11 @@ function parseSkill(path: string): { frontmatter: Record<string, string>; body: 
 }
 
 /** SKILL.md plus every reference file, as [relative path, text]. */
-function skillFiles(): Array<[string, string]> {
-  const files: Array<[string, string]> = [["SKILL.md", readFileSync(join(SKILL_DIR, "SKILL.md"), "utf8")]];
-  const referencesDir = join(SKILL_DIR, "references");
+function skillFiles(skillName: string): Array<[string, string]> {
+  const dir = skillDir(skillName);
+  const files: Array<[string, string]> = [["SKILL.md", readFileSync(join(dir, "SKILL.md"), "utf8")]];
+  const referencesDir = join(dir, "references");
+  if (!existsSync(referencesDir)) return files;
   for (const name of readdirSync(referencesDir).sort()) {
     files.push([`references/${name}`, readFileSync(join(referencesDir, name), "utf8")]);
   }
@@ -104,15 +108,15 @@ describe("plugin source", () => {
 
   it("carries nothing but the manifest, the launch config, and skills", () => {
     expect(readdirSync(PLUGIN_SOURCE_DIR).sort()).toEqual([".claude-plugin", ".mcp.json", "skills"]);
-    expect(readdirSync(join(PLUGIN_SOURCE_DIR, "skills"))).toEqual(["lorerim-build"]);
+    expect(readdirSync(join(PLUGIN_SOURCE_DIR, "skills")).sort()).toEqual(SKILL_NAMES);
   });
 });
 
-describe("lorerim-build skill", () => {
-  const { frontmatter, body } = parseSkill(join(SKILL_DIR, "SKILL.md"));
+describe.each(SKILL_NAMES)("%s skill", (skillName) => {
+  const { frontmatter, body } = parseSkill(join(skillDir(skillName), "SKILL.md"));
 
   it("is named after its folder, within the name limits", () => {
-    expect(frontmatter.name).toBe(basename(SKILL_DIR));
+    expect(frontmatter.name).toBe(skillName);
     expect(frontmatter.name!.length).toBeLessThanOrEqual(64);
     expect(frontmatter.name).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   });
@@ -138,11 +142,11 @@ describe("lorerim-build skill", () => {
   });
 
   it("links every reference file, and every link resolves", () => {
-    const files = skillFiles();
+    const files = skillFiles(skillName);
     const skill = files[0]![1];
     const links = [...skill.matchAll(/\]\((references\/[^)]+)\)/g)].map((match) => match[1]!);
 
-    for (const link of links) expect(existsSync(join(SKILL_DIR, link)), link).toBe(true);
+    for (const link of links) expect(existsSync(join(skillDir(skillName), link)), link).toBe(true);
     expect([...new Set(links)].sort()).toEqual(files.slice(1).map(([path]) => path));
   });
 
@@ -152,13 +156,13 @@ describe("lorerim-build skill", () => {
       const { tools } = await harness.client.listTools();
       const registered = new Set(tools.map((tool) => tool.name));
 
-      const unknown = skillFiles().flatMap(([path, text]) =>
+      const unknown = skillFiles(skillName).flatMap(([path, text]) =>
         mentionedToolNames(text)
           .filter((name) => !registered.has(name))
           .map((name) => `${path}: ${name}`),
       );
       expect(unknown).toEqual([]);
-      expect(mentionedToolNames(skillFiles()[0]![1]).length).toBeGreaterThan(0);
+      expect(mentionedToolNames(skillFiles(skillName)[0]![1]).length).toBeGreaterThan(0);
     } finally {
       await harness.close();
     }
@@ -192,7 +196,7 @@ describe("lorerim-build skill", () => {
       ...game.characterOptions.flatMap((option) => [option.id, ...option.choices.map((choice) => choice.id)]),
     ]);
 
-    const found = skillFiles().flatMap(([path, text]) =>
+    const found = skillFiles(skillName).flatMap(([path, text]) =>
       [...text.matchAll(/`([^`\n]+)`|"([^"\n]+)"/g)]
         .map((match) => match[1] ?? match[2]!)
         .filter((token) => ids.has(token))
@@ -289,12 +293,14 @@ describe("assembled plugin", () => {
 
   it("holds the plugin source plus server.js", () => {
     expect(readdirSync(pluginDir).sort()).toEqual([".claude-plugin", ".mcp.json", PLUGIN_SERVER_FILE, "skills"]);
-    expect(readFileSync(join(pluginDir, "skills", "lorerim-build", "SKILL.md"), "utf8")).toBe(
-      readFileSync(join(SKILL_DIR, "SKILL.md"), "utf8"),
-    );
+    for (const name of SKILL_NAMES) {
+      expect(readFileSync(join(pluginDir, "skills", name, "SKILL.md"), "utf8")).toBe(
+        readFileSync(join(skillDir(name), "SKILL.md"), "utf8"),
+      );
+    }
   });
 
-  it("starts from its .mcp.json command with CLAUDE_PLUGIN_ROOT set and lists the 5 tools", async () => {
+  it("starts from its .mcp.json command with CLAUDE_PLUGIN_ROOT set and lists every tool", async () => {
     const config = readJson<McpConfig>(join(pluginDir, ".mcp.json"));
     const server = config.mcpServers[SERVER_NAME]!;
     const args = (server.args ?? []).map((arg) => arg.split(PLUGIN_ROOT_VAR).join(pluginDir));
@@ -305,7 +311,11 @@ describe("assembled plugin", () => {
       args,
       // Somewhere unrelated, so nothing resolves relative to the repo.
       cwd: tmpdir(),
-      env: { ...(process.env as Record<string, string>), [PLANNER_URL_ENV]: localBase },
+      env: {
+        ...(process.env as Record<string, string>),
+        [PLANNER_URL_ENV]: localBase,
+        [INSTALL_ENV]: join(outDir, "no-such-install"),
+      },
       stderr: "pipe",
     });
     const client = new Client({ name: "lorerim-plugin-test", version: "0.0.0" });
@@ -316,6 +326,8 @@ describe("assembled plugin", () => {
         "lorerim_apply_changes",
         "lorerim_evaluate_build",
         "lorerim_get_entity",
+        "lorerim_list_saves",
+        "lorerim_read_save",
         "lorerim_search_perks",
         "lorerim_search_quests",
       ]);
@@ -329,6 +341,11 @@ describe("assembled plugin", () => {
       const { code, plannerUrl } = applied.structuredContent as { code: string; plannerUrl: string };
       expect(plannerUrl.startsWith("http://localhost:5173/Lorerim-GigaPlannerPlus/planner?build=")).toBe(true);
       expect(new URL(plannerUrl).searchParams.get("build")).toBe(code);
+
+      // And the LoreRim folder the save tools read.
+      const saves = await client.callTool({ name: "lorerim_list_saves", arguments: {} });
+      expect(saves.isError).toBe(true);
+      expect(JSON.stringify(saves.content)).toContain("no-such-install");
     } finally {
       await client.close().catch(() => {});
     }

@@ -22,6 +22,7 @@ export const REQUIRED_PLUGIN_FILES = [
   ".claude-plugin/plugin.json",
   ".mcp.json",
   "skills/lorerim-build/SKILL.md",
+  "skills/lorerim-save/SKILL.md",
 ] as const;
 
 interface PluginManifest {
